@@ -1,0 +1,18 @@
+# Stellar Upgrade Watch — Netlify (free tier) deployment
+# Static frontend from public/ + Netlify Functions v2 serving /api/*
+# Cloudflare Worker files (worker/) are kept intact and reused by the function.
+
+[build]
+  publish = "public"
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+  # Bundle the shared plans config imported by worker/src/payments.js
+  included_files = ["config/plans.json"]
+
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api/:splat"
+  status = 200
+  force = true

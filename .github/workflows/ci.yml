@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+      - name: Install dependencies
+        run: npm ci
+      - name: Syntax check
+        run: npm run lint:syntax
+      - name: Run unit & integration tests
+        run: npm test
+      - name: Run Worker smoke tests
+        run: npm run smoke
+      - name: Placeholder & secret audit
+        run: |
+          if grep -rnE "S[A-Z2-7]{55}" --exclude-dir=node_modules --exclude-dir=.git .; then
+            echo "ERROR: Potential Stellar secret key found!"
+            exit 1
+          fi
+          grep -q "<SOLANA_PUBLIC_ADDRESS>" worker/wrangler.toml
+          grep -q "<STELLAR_PUBLIC_ADDRESS>" worker/wrangler.toml
+          echo "Placeholder & secret audit passed."
