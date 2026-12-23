@@ -4,7 +4,33 @@
 
 **Protocol-upgrade readiness checker, 7-day RPC event-retention gap detector, canary alert engine, and self-serve crypto-paid SaaS** for Stellar RPC, Horizon, and Soroban indexers.
 
-Built for **Stellar Hacks: Full Orbit (Dec 2026)** and designed for zero-ops deployment on **Cloudflare Pages + Cloudflare Workers**. The permanent production deployment is live at **[https://stellar-upgrade-watch.netlify.app](https://stellar-upgrade-watch.netlify.app)**.
+Built for **Stellar Hacks: Full Orbit (Dec 2026)**. The permanent judged deployment is live at **[https://stellar-upgrade-watch.netlify.app](https://stellar-upgrade-watch.netlify.app)**.
+
+---
+
+## Live Deployment
+
+### Netlify Functions v2 (production)
+
+The public app is deployed on **Netlify**:
+
+- Static frontend from `public/`
+- `/api/*` served by **Netlify Functions v2** (`netlify/functions/api.mjs`)
+- The function adapter reuses the Cloudflare Worker handler in `worker/src/index.js`
+
+Netlify's function runtime is **stateless**. Demo orders and payment-replay checks therefore use an **in-memory store** that lives only for the lifetime of a warm function instance and is not shared across instances. Order lookup and replay protection on the live Netlify demo are best-effort.
+
+Try it now:
+
+- App: [https://stellar-upgrade-watch.netlify.app](https://stellar-upgrade-watch.netlify.app)
+- Health: [https://stellar-upgrade-watch.netlify.app/api/health](https://stellar-upgrade-watch.netlify.app/api/health)
+- Plans: [https://stellar-upgrade-watch.netlify.app/api/plans](https://stellar-upgrade-watch.netlify.app/api/plans)
+
+### Cloudflare Workers + KV (optional, durable)
+
+The same API can be deployed on **Cloudflare Workers** with **Cloudflare KV** (`WATCH_KV` in `worker/wrangler.toml`). That path provides **durable KV persistence** for orders, replay protection, and the last canary run, plus the **15-minute Cron** canary trigger.
+
+Receiving addresses stay as placeholders in the repository (`<SOLANA_PUBLIC_ADDRESS>`, `<STELLAR_PUBLIC_ADDRESS>`). Configure real addresses privately through host environment variables before a paid production checkout.
 
 ---
 
@@ -23,12 +49,14 @@ Stellar Upgrade Watch solves this in one lightweight stack:
 ## Architecture
 
 ```
-/workspace/stellar-upgrade-watch/
+stellar-upgrade-watch/
 ├── config/plans.json            # Plans ($49/$149/$399/mo + $299 report) & verified token mints/issuers
-├── public/                      # Cloudflare Pages static frontend (zero build step)
+├── public/                      # Static frontend (zero build step)
 │   ├── index.html
 │   ├── styles.css
 │   └── app.js
+├── netlify.toml                 # Netlify publish dir, Functions v2, /api/* redirects
+├── netlify/functions/api.mjs    # Netlify Functions v2 adapter + in-memory KV for the live demo
 ├── worker/                      # Cloudflare Worker API + 15-min Cron canary
 │   ├── wrangler.toml            # KV + Cron + placeholder receiving addresses ONLY
 │   └── src/
@@ -60,6 +88,12 @@ npm run smoke
 npm run check:testnet
 ```
 
+Optional live Testnet proof transaction (ephemeral Friendbot keypair; secret key is never persisted or logged):
+
+```bash
+npm run testnet:proof
+```
+
 ---
 
 ## API Reference
@@ -75,6 +109,8 @@ npm run check:testnet
 | `POST /api/canary/run` | Run canary checks across target list and trigger alerts on degraded endpoints |
 | `POST /api/orders` | Create a crypto checkout order (unique cent tag on Solana; `<ORDER_ID>` memo on Stellar) |
 | `POST /api/verify` | Verify on-chain payment, record tx hash in KV to block replay, and return signed 30-day license token |
+
+On the live Netlify deployment, these routes are available at `https://stellar-upgrade-watch.netlify.app/api/...`.
 
 ---
 
@@ -92,7 +128,7 @@ Supported checkout tokens (in display order):
 3. **Stellar `USDC`** — Issuer `GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN` (7 decimals, `<ORDER_ID>` memo, `<STELLAR_PUBLIC_ADDRESS>`)
 4. **Stellar `XLM` (Native)** — 7 decimals, 15-min locked quote + `<ORDER_ID>` memo, `<STELLAR_PUBLIC_ADDRESS>`
 
-> **Security Note:** All receiving addresses in this repository are placeholders only (`<SOLANA_PUBLIC_ADDRESS>`, `<STELLAR_PUBLIC_ADDRESS>`). Configure real addresses privately via Cloudflare Worker environment variables before production deployment.
+> **Security Note:** All receiving addresses in this repository are placeholders only (`<SOLANA_PUBLIC_ADDRESS>`, `<STELLAR_PUBLIC_ADDRESS>`). Configure real addresses privately via Netlify or Cloudflare Worker environment variables before enabling paid production checkout.
 
 ---
 
@@ -156,6 +192,12 @@ Generated via `npm run testnet:proof` using an ephemeral Friendbot-funded Testne
 
 Worker smoke tests PASSED (6/6 routes verified).
 ```
+
+---
+
+## AI Assistance Disclosure
+
+AI coding tools were used to accelerate development, testing, and documentation. All architecture, verification, and live deployments were reviewed and tested end-to-end.
 
 ---
 
