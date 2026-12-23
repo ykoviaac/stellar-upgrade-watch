@@ -1,0 +1,144 @@
+{
+  "version": "1.0.0",
+  "targetProtocolVersion": 30,
+  "billingCycleDays": 30,
+  "x402": {
+    "priceUsd": 0.05,
+    "description": "Pay-per-check instant Stellar RPC/Horizon/Soroban upgrade readiness audit via HTTP 402.",
+    "defaultTokenId": "solana-usdt"
+  },
+  "plans": [
+    {
+      "id": "starter",
+      "name": "Starter",
+      "billing": "30-day prepaid",
+      "usd": 49,
+      "targets": 1,
+      "features": [
+        "1 monitored RPC, Horizon, or indexer endpoint",
+        "15-min canary health & ledger-lag alerts",
+        "7-day RPC event-retention gap detection",
+        "Telegram, Discord, or Webhook alerts"
+      ]
+    },
+    {
+      "id": "team",
+      "name": "Team",
+      "billing": "30-day prepaid",
+      "usd": 149,
+      "targets": 5,
+      "popular": true,
+      "features": [
+        "5 monitored endpoints + contract ID probes",
+        "GitHub Actions CI readiness gate",
+        "Event-retention & replay continuity checks",
+        "Protocol upgrade vote & release alerts"
+      ]
+    },
+    {
+      "id": "protocol",
+      "name": "Protocol",
+      "billing": "30-day prepaid",
+      "usd": 399,
+      "targets": 15,
+      "features": [
+        "15 monitored endpoints across Mainnet & Testnet",
+        "Full Upgrade Readiness Report included monthly",
+        "Custom SLA webhook routing & signed payloads",
+        "Priority XDR / Soroban breaking-change alerts"
+      ]
+    },
+    {
+      "id": "report",
+      "name": "Upgrade Readiness Report",
+      "billing": "one-off",
+      "usd": 299,
+      "targets": 10,
+      "oneOff": true,
+      "features": [
+        "One-time deep audit for up to 10 endpoints & contracts",
+        "Protocol P30+ compatibility & XDR decoding matrix",
+        "7-day retention & failover architecture review",
+        "Exportable JSON + executive readiness summary"
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "id": "solana-usdt",
+      "displayOrder": 1,
+      "default": true,
+      "chain": "solana",
+      "chainName": "Solana",
+      "symbol": "USDT",
+      "label": "Solana USDT (Default)",
+      "type": "spl",
+      "mint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+      "decimals": 6,
+      "isStablecoin": true,
+      "memoSupported": false,
+      "uniqueCentTag": true,
+      "recipientEnvKey": "SOLANA_PUBLIC_ADDRESS",
+      "recipientPlaceholder": "<SOLANA_PUBLIC_ADDRESS>",
+      "rpcUrl": "https://api.mainnet-beta.solana.com"
+    },
+    {
+      "id": "solana-usdc",
+      "displayOrder": 2,
+      "default": false,
+      "chain": "solana",
+      "chainName": "Solana",
+      "symbol": "USDC",
+      "label": "Solana USDC",
+      "type": "spl",
+      "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "decimals": 6,
+      "isStablecoin": true,
+      "memoSupported": false,
+      "uniqueCentTag": true,
+      "recipientEnvKey": "SOLANA_PUBLIC_ADDRESS",
+      "recipientPlaceholder": "<SOLANA_PUBLIC_ADDRESS>",
+      "rpcUrl": "https://api.mainnet-beta.solana.com"
+    },
+    {
+      "id": "stellar-usdc",
+      "displayOrder": 3,
+      "default": false,
+      "chain": "stellar",
+      "chainName": "Stellar",
+      "symbol": "USDC",
+      "label": "Stellar USDC",
+      "type": "stellar_asset",
+      "assetCode": "USDC",
+      "issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+      "decimals": 7,
+      "isStablecoin": true,
+      "memoSupported": true,
+      "uniqueCentTag": false,
+      "recipientEnvKey": "STELLAR_PUBLIC_ADDRESS",
+      "recipientPlaceholder": "<STELLAR_PUBLIC_ADDRESS>",
+      "horizonUrl": "https://horizon.stellar.org"
+    },
+    {
+      "id": "stellar-xlm",
+      "displayOrder": 4,
+      "default": false,
+      "chain": "stellar",
+      "chainName": "Stellar",
+      "symbol": "XLM",
+      "label": "Stellar XLM (Native)",
+      "type": "native",
+      "assetCode": "XLM",
+      "issuer": null,
+      "decimals": 7,
+      "isStablecoin": false,
+      "memoSupported": true,
+      "uniqueCentTag": false,
+      "quoteLockMinutes": 15,
+      "slippageTolerancePct": 2,
+      "recipientEnvKey": "STELLAR_PUBLIC_ADDRESS",
+      "recipientPlaceholder": "<STELLAR_PUBLIC_ADDRESS>",
+      "horizonUrl": "https://horizon.stellar.org"
+    }
+  ]
+}

@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stellar Upgrade Watch — Protocol Readiness, 7-Day Retention &amp; Canary Alerts</title>
+  <meta name="description" content="Instant protocol-upgrade readiness checks, 7-day RPC event-retention gap detection, canary alerts, and self-serve crypto monitoring for Stellar RPC, Horizon, and Soroban indexers." />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>Stellar Upgrade Watch</span>
+        <span class="pill pill-accent">Target: Protocol 30</span>
+      </div>
+      <nav class="nav">
+        <a href="#checker">Instant Check</a>
+        <a href="#releases">Releases</a>
+        <a href="#canary">Canary Alerts</a>
+        <a href="#pricing">Pricing &amp; x402</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <p class="eyebrow">Stellar Protocol Ops &amp; Soroban Indexer Guardrails</p>
+      <h1>Never get blindsided by a Stellar protocol upgrade or a 7-day RPC retention gap.</h1>
+      <p class="hero-sub">
+        Paste any Stellar RPC, Horizon, or Soroban indexer URL for an instant Protocol 30 readiness audit,
+        ledger-lag check, 7-day event-retention verification (120,960 ledgers), and XDR compatibility matrix.
+      </p>
+    </section>
+
+    <!-- 1. INSTANT /check PANEL -->
+    <section id="checker" class="card">
+      <div class="card-header">
+        <div>
+          <h2>Instant <code>/check</code> Readiness Audit</h2>
+          <p class="muted">Auto-detects Stellar RPC, Horizon, or custom Soroban indexers.</p>
+        </div>
+        <div class="quick-fills">
+          <button type="button" class="btn btn-ghost" data-fill="https://soroban-testnet.stellar.org">Testnet RPC</button>
+          <button type="button" class="btn btn-ghost" data-fill="https://horizon-testnet.stellar.org">Testnet Horizon</button>
+          <button type="button" class="btn btn-ghost" id="btn-demo">Offline Demo</button>
+        </div>
+      </div>
+
+      <form id="check-form" class="check-form">
+        <div class="field">
+          <label for="endpoint-url">Endpoint URL</label>
+          <input
+            id="endpoint-url"
+            name="url"
+            type="url"
+            required
+            placeholder="https://soroban-testnet.stellar.org"
+            value="https://soroban-testnet.stellar.org"
+          />
+        </div>
+        <div class="field">
+          <label for="contract-ids">Optional Soroban Contract IDs (comma-separated <code>C...</code>)</label>
+          <input
+            id="contract-ids"
+            name="contracts"
+            type="text"
+            placeholder="CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABSC4"
+          />
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="btn-run-check">Run Live Readiness Check</button>
+          <span id="check-status" class="muted"></span>
+        </div>
+      </form>
+
+      <div id="report-panel" class="report-panel hidden">
+        <div class="scorecard">
+          <div class="score-main">
+            <span id="badge-severity" class="badge">READY</span>
+            <div class="score-num"><span id="report-score">100</span><small>/100</small></div>
+          </div>
+          <div class="meta-grid">
+            <div class="meta-item"><span class="meta-label">Endpoint Type</span><strong id="meta-type">—</strong></div>
+            <div class="meta-item"><span class="meta-label">Protocol Version</span><strong id="meta-proto">—</strong></div>
+            <div class="meta-item"><span class="meta-label">Latest Ledger / Lag</span><strong id="meta-lag">—</strong></div>
+            <div class="meta-item"><span class="meta-label">7-Day Retention</span><strong id="meta-retention">—</strong></div>
+          </div>
+        </div>
+
+        <div class="checks-split">
+          <div>
+            <h3>Health &amp; Upgrade Checks</h3>
+            <ul id="checks-list" class="check-list"></ul>
+          </div>
+          <div>
+            <h3>SDK / XDR Readiness Matrix</h3>
+            <ul id="xdr-list" class="check-list"></ul>
+          </div>
+        </div>
+
+        <div class="json-toolbar">
+          <h3>Structured JSON Report</h3>
+          <div class="toolbar-btns">
+            <button type="button" class="btn btn-ghost" id="btn-copy-json">Copy JSON</button>
+            <button type="button" class="btn btn-ghost" id="btn-download-json">Download JSON</button>
+          </div>
+        </div>
+        <pre id="report-json" class="code-box"></pre>
+      </div>
+    </section>
+
+    <!-- 2. RELEASE & GOVERNANCE WATCHER -->
+    <section id="releases" class="card">
+      <div class="card-header">
+        <div>
+          <h2>Release &amp; Governance Watcher</h2>
+          <p class="muted">Tracks <code>stellar/stellar-core</code>, <code>stellar/stellar-rpc</code>, and upcoming protocol upgrade vote dates.</p>
+        </div>
+        <button type="button" class="btn btn-ghost" id="btn-refresh-releases">Refresh</button>
+      </div>
+      <div id="governance-grid" class="gov-grid"></div>
+      <div class="releases-grid">
+        <div>
+          <h3>stellar-core Releases</h3>
+          <ul id="core-releases" class="release-list"></ul>
+        </div>
+        <div>
+          <h3>stellar-rpc Releases</h3>
+          <ul id="rpc-releases" class="release-list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. CANARY ALERTS PREVIEW -->
+    <section id="canary" class="card">
+      <div class="card-header">
+        <div>
+          <h2>Scheduled Canary &amp; Alert Dispatcher</h2>
+          <p class="muted">15-minute Cloudflare Cron canary with dry-run payload previews for Telegram, Discord, and signed Webhooks.</p>
+        </div>
+      </div>
+      <div class="alert-controls">
+        <label class="inline-field">
+          <span>Channel</span>
+          <select id="alert-channel">
+            <option value="telegram">Telegram (sendMessage)</option>
+            <option value="discord">Discord (Rich Embed)</option>
+            <option value="webhook">Generic Webhook (HMAC-SHA256)</option>
+          </select>
+        </label>
+        <button type="button" class="btn btn-primary" id="btn-preview-alert">Generate Dry-Run Payload</button>
+      </div>
+      <pre id="alert-preview" class="code-box">// Click "Generate Dry-Run Payload" to inspect the exact alert JSON sent when an endpoint degrades.</pre>
+    </section>
+
+    <!-- 4. SELF-SERVE CRYPTO CHECKOUT & x402 -->
+    <section id="pricing" class="card">
+      <div class="card-header">
+        <div>
+          <h2>Self-Serve 30-Day Prepaid Crypto Plans</h2>
+          <p class="muted">No credit cards, no sales calls. Pay directly on-chain and receive an HMAC-signed 30-day API &amp; canary license token.</p>
+        </div>
+      </div>
+
+      <div id="plans-grid" class="plans-grid"></div>
+
+      <div class="checkout-box">
+        <div class="checkout-left">
+          <h3>Crypto Checkout</h3>
+          <div class="field">
+            <label for="checkout-plan">Selected Plan</label>
+            <select id="checkout-plan">
+              <option value="starter">Starter — $49 / 30 days (1 endpoint + alerts)</option>
+              <option value="team" selected>Team — $149 / 30 days (5 targets + CI + replay)</option>
+              <option value="protocol">Protocol — $399 / 30 days (15 targets + report)</option>
+              <option value="report">Upgrade Readiness Report — $299 one-off</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="checkout-token">Payment Token</label>
+            <select id="checkout-token">
+              <option value="solana-usdt" selected>1. Solana USDT (Default — unique cent tag)</option>
+              <option value="solana-usdc">2. Solana USDC (unique cent tag)</option>
+              <option value="stellar-usdc">3. Stellar USDC (Order ID memo)</option>
+              <option value="stellar-xlm">4. Stellar XLM Native (15-min quote + memo)</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-primary" id="btn-create-order">Create Payment Order</button>
+
+          <div id="order-box" class="order-box hidden">
+            <p><strong>Order ID:</strong> <code id="order-id">—</code></p>
+            <p><strong>Exact Amount:</strong> <code id="order-amount">—</code></p>
+            <p><strong>Recipient:</strong> <code id="order-recipient">—</code></p>
+            <p id="order-memo-row" class="hidden"><strong>Required Memo:</strong> <code id="order-memo">—</code></p>
+            <div class="field" style="margin-top:0.75rem;">
+              <label for="tx-hash">Paste Confirmed Transaction Hash</label>
+              <input id="tx-hash" type="text" placeholder="Paste Solana signature or Stellar tx hash..." />
+            </div>
+            <button type="button" class="btn btn-ghost" id="btn-verify-tx">Verify Payment &amp; Issue License</button>
+            <div id="verify-result" class="muted" style="margin-top:0.5rem;"></div>
+          </div>
+        </div>
+
+        <div class="x402-box">
+          <span class="pill pill-accent">HTTP 402 / x402 Ready</span>
+          <h3>Pay-Per-Check API (<code>$0.05</code> / audit)</h3>
+          <p class="muted">
+            Autonomous agents and CI runners can hit <code>GET /api/x402/check?url=...</code> without a monthly plan.
+            Unpaid requests receive <code>402 Payment Required</code> with <code>X-Payment-Required</code> challenge headers.
+          </p>
+          <pre class="code-box compact">GET /api/x402/check?url=https://soroban-testnet.stellar.org
+→ 402 Payment Required
+  X-Payment-Required: &lt;base64 x402 JSON ($0.05 USDT/USDC)&gt;
+
+# Retry with active license or x402 proof:
+Authorization: Bearer suw1.&lt;payload&gt;.&lt;sig&gt;
+→ 200 OK { paid: true, report: { ... } }</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer container">
+    <span>Stellar Upgrade Watch · MIT License · Local &amp; Cloudflare Pages/Workers Ready</span>
+    <span>Receiving addresses configured via env placeholders only.</span>
+  </footer>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

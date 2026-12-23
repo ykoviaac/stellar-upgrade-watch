@@ -1,0 +1,22 @@
+name = "stellar-upgrade-watch"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[triggers]
+crons = ["*/15 * * * *"]
+
+[[kv_namespaces]]
+binding = "WATCH_KV"
+id = "<CLOUDFLARE_KV_NAMESPACE_ID>"
+preview_id = "<CLOUDFLARE_KV_PREVIEW_ID>"
+
+[vars]
+SOLANA_PUBLIC_ADDRESS = "<SOLANA_PUBLIC_ADDRESS>"
+STELLAR_PUBLIC_ADDRESS = "<STELLAR_PUBLIC_ADDRESS>"
+TARGET_PROTOCOL_VERSION = "30"
+ALLOWED_ORIGIN = "*"
+DEFAULT_CANARY_TARGETS = "https://soroban-testnet.stellar.org,https://horizon-testnet.stellar.org"
+
+# Secrets (configure via: wrangler secret put SIGNING_SECRET)
+# SIGNING_SECRET = "<HMAC_SHA256_SECRET_MIN_32_CHARS>"
+# ALERT_WEBHOOK_SECRET = "<OPTIONAL_WEBHOOK_HMAC_SECRET>"
