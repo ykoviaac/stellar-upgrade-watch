@@ -42,6 +42,8 @@
           <p class="muted">Auto-detects Stellar RPC, Horizon, or custom Soroban indexers.</p>
         </div>
         <div class="quick-fills">
+          <button type="button" class="btn btn-ghost" data-fill="https://horizon.stellar.org">Mainnet Horizon</button>
+          <button type="button" class="btn btn-ghost" data-fill="https://mainnet.sorobanrpc.com">Mainnet RPC</button>
           <button type="button" class="btn btn-ghost" data-fill="https://soroban-testnet.stellar.org">Testnet RPC</button>
           <button type="button" class="btn btn-ghost" data-fill="https://horizon-testnet.stellar.org">Testnet Horizon</button>
           <button type="button" class="btn btn-ghost" id="btn-demo">Offline Demo</button>
@@ -112,6 +114,86 @@
     </section>
 
     <!-- 2. RELEASE & GOVERNANCE WATCHER -->
+    <!-- Live Mainnet & Testnet Public Infrastructure Scorecard + Soroban Registry -->
+    <section id="scorecard" class="card">
+      <div class="section-head">
+        <div>
+          <h2>Live Stellar Mainnet &amp; Testnet Scorecard</h2>
+          <p class="muted">Real-time Protocol 30 readiness, ledger lag, and 7-day RPC event-retention health across public Mainnet &amp; Testnet infrastructure.</p>
+        </div>
+        <div class="quick-fills">
+          <span id="scorecard-summary" class="pill pill-ok">Loading live matrix…</span>
+          <button type="button" class="btn btn-ghost" id="btn-refresh-scorecard">Refresh Live</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="scorecard-table">
+          <thead>
+            <tr>
+              <th>Endpoint</th>
+              <th>Network</th>
+              <th>Protocol</th>
+              <th>Score</th>
+              <th>Latest Ledger / Lag</th>
+              <th>7-Day Retention</th>
+              <th>On-Chain Proof</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="scorecard-body">
+            <tr><td colspan="8" class="muted">Probing live Stellar Mainnet &amp; Testnet endpoints…</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="registry-box">
+        <div class="registry-head">
+          <div>
+            <h3>Verified Soroban Testnet Readiness Registry</h3>
+            <p class="muted">Readiness attestations are cryptographically anchored via our Rust Soroban contract (<code>contracts/readiness-registry/</code>).</p>
+          </div>
+          <a class="btn btn-ghost" href="https://stellar.expert/explorer/testnet/contract/CCEHCBP7AMDHTZ47UALULNEFU46SL2GUUXQYSJVCMURTVI7GQLNOUNLX" target="_blank" rel="noopener noreferrer">View Contract on Stellar Expert ↗</a>
+        </div>
+        <div class="registry-grid">
+          <div class="meta-item">
+            <span class="meta-label">Soroban Contract ID (Testnet)</span>
+            <code class="mono-sm">CCEHCBP7AMDHTZ47UALULNEFU46SL2GUUXQYSJVCMURTVI7GQLNOUNLX</code>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Deploy Transaction</span>
+            <a href="https://stellar.expert/explorer/testnet/tx/2960fd2bc57e10dc6d1acb69b0e74c48780ea83319d50f8326d2d9aa8db1234f" target="_blank" rel="noopener noreferrer"><code>2960fd2b…8db1234f</code> ↗</a>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Anchored Attestations</span>
+            <strong>6 live Mainnet + Testnet checks</strong>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Independent Judge Verifier</span>
+            <code>npm run verify:onchain</code>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GitHub Action CI Readiness Gate -->
+    <section id="ci-gate" class="card">
+      <div class="section-head">
+        <div>
+          <h2>GitHub Action CI Readiness Gate</h2>
+          <p class="muted">Drop into any Stellar repo to fail CI if your RPC or Horizon nodes drift behind Protocol 30, lag, or lose 7-day Soroban event retention.</p>
+        </div>
+      </div>
+      <pre class="code-box">- name: Stellar Protocol Upgrade Readiness Gate
+  uses: ykoviaac/stellar-upgrade-watch@main
+  with:
+    urls: "https://horizon.stellar.org,https://mainnet.sorobanrpc.com"
+    target-protocol: "30"
+    min-score: "90"
+    max-lag: "15"
+    require-retention-healthy: "true"</pre>
+    </section>
+
     <section id="releases" class="card">
       <div class="card-header">
         <div>
@@ -181,10 +263,10 @@
           <div class="field">
             <label for="checkout-token">Payment Token</label>
             <select id="checkout-token">
-              <option value="solana-usdt" selected>1. Solana USDT (Default — unique cent tag)</option>
-              <option value="solana-usdc">2. Solana USDC (unique cent tag)</option>
-              <option value="stellar-usdc">3. Stellar USDC (Order ID memo)</option>
-              <option value="stellar-xlm">4. Stellar XLM Native (15-min quote + memo)</option>
+              <option value="stellar-usdc" selected>1. Stellar USDC (Default — Order ID memo)</option>
+              <option value="stellar-xlm">2. Stellar XLM (Native — 15-min live quote)</option>
+              <option value="solana-usdt">3. Solana USDT (Multi-chain — unique cent tag)</option>
+              <option value="solana-usdc">4. Solana USDC (Multi-chain — unique cent tag)</option>
             </select>
           </div>
           <button type="button" class="btn btn-primary" id="btn-create-order">Create Payment Order</button>

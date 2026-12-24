@@ -53,7 +53,7 @@ async function run() {
   assert.equal(plans.status, 200);
   const plansData = await plans.json();
   assert.equal(plansData.plans.length, 4);
-  assert.equal(plansData.tokens[0].id, "solana-usdt");
+  assert.equal(plansData.tokens[0].id, "stellar-usdc");
 
   const check = await handleRequest(
     new Request("https://watch.local/api/check?url=https://soroban-testnet.stellar.org"),
@@ -104,7 +104,33 @@ async function run() {
   const orderJson = await order.json();
   assert.equal(orderJson.recipient, "<SOLANA_PUBLIC_ADDRESS>");
 
-  console.log("Worker smoke tests PASSED (6/6 routes verified).");
+  const scorecard = await handleRequest(new Request("https://watch.local/api/scorecard"), mockEnv, {}, mockFetch);
+  assert.equal(scorecard.status, 200);
+  const scorecardJson = await scorecard.json();
+  assert.equal(scorecardJson.endpoints.length, 6);
+  assert.ok(scorecardJson.registry.contractId.startsWith("C"));
+
+  const registry = await handleRequest(new Request("https://watch.local/api/registry"), mockEnv, {}, mockFetch);
+  assert.equal(registry.status, 200);
+  const registryJson = await registry.json();
+  assert.equal(registryJson.attestations.length, 6);
+
+  const stellarOrder = await handleRequest(
+    new Request("https://watch.local/api/orders", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ planId: "starter" })
+    }),
+    mockEnv,
+    {},
+    mockFetch
+  );
+  assert.equal(stellarOrder.status, 201);
+  const stellarOrderJson = await stellarOrder.json();
+  assert.equal(stellarOrderJson.tokenId, "stellar-usdc");
+  assert.equal(stellarOrderJson.recipient, "<STELLAR_PUBLIC_ADDRESS>");
+
+  console.log("Worker smoke tests PASSED (9/9 routes verified).");
 }
 
 run();

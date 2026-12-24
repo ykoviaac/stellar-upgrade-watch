@@ -6,6 +6,7 @@
 
 import { checkEndpoint, DEFAULT_TARGET_PROTOCOL } from "./checker.js";
 import { getReleaseWatcherSnapshot } from "./releases.js";
+import { runPublicScorecard, getRegistryManifest } from "./scorecard.js";
 import { dispatchAlert, runCanarySuite } from "./alerts.js";
 import { PLANS, TOKENS, X402_CONFIG, createOrder, verifyPaymentAndIssueLicense, getRecipientAddress } from "./payments.js";
 import { handleX402Check } from "./x402.js";
@@ -91,6 +92,18 @@ export async function handleRequest(request, env = {}, ctx = {}, fetchFn = globa
       return handleX402Check({ request, env, fetchFn, corsHeaders: headers });
     }
 
+    if (path === "/api/scorecard" && request.method === "GET") {
+      const targetProtocolVersion = Number(
+        url.searchParams.get("targetProtocol") || env?.TARGET_PROTOCOL_VERSION || DEFAULT_TARGET_PROTOCOL
+      );
+      const scorecard = await runPublicScorecard({ targetProtocolVersion, fetchFn });
+      return jsonResponse(scorecard, 200, env);
+    }
+
+    if (path === "/api/registry" && request.method === "GET") {
+      return jsonResponse(getRegistryManifest(), 200, env);
+    }
+
     if (path === "/api/releases" && request.method === "GET") {
       const snapshot = await getReleaseWatcherSnapshot({ fetchFn });
       return jsonResponse(snapshot, 200, env);
@@ -156,7 +169,7 @@ export async function handleRequest(request, env = {}, ctx = {}, fetchFn = globa
       const body = await request.json().catch(() => ({}));
       const order = await createOrder({
         planId: body.planId || "starter",
-        tokenId: body.tokenId || "solana-usdt",
+        tokenId: body.tokenId || "stellar-usdc",
         env,
         fetchFn
       });

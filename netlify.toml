@@ -8,8 +8,8 @@
 
 [functions]
   node_bundler = "esbuild"
-  # Bundle the shared plans config imported by worker/src/payments.js
-  included_files = ["config/plans.json"]
+  # Bundle the shared plans and Soroban registry configs imported by the Worker
+  included_files = ["config/plans.json", "config/registry.json"]
 
 [[redirects]]
   from = "/api/*"

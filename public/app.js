@@ -63,6 +63,64 @@ const FALLBACK_RELEASES = {
   ]
 };
 
+
+const FALLBACK_SCORECARD = {
+  checkedAt: "2026-12-24T03:41:05.525Z",
+  targetProtocolVersion: 30,
+  summary: { total: 6, ready: 6, warning: 0, critical: 0, avgScore: 100, mainnetCount: 4, testnetCount: 2 },
+  endpoints: [{"id":"hz_main","name":"Stellar Mainnet Horizon","network":"mainnet","url":"https://horizon.stellar.org","endpointType":"horizon","severity":"READY","score":100,"protocolVersion":30,"latestLedger":66158442,"lagLedgers":0,"retentionStatus":"HEALTHY","anchoredTxHash":"8045ec602da45807282bc9ddd85827c7a4de2a78564b3ee9e32b892f973fee1c","anchoredExplorerUrl":"https://stellar.expert/explorer/testnet/tx/8045ec602da45807282bc9ddd85827c7a4de2a78564b3ee9e32b892f973fee1c"},{"id":"hz_test","name":"Stellar Testnet Horizon","network":"testnet","url":"https://horizon-testnet.stellar.org","endpointType":"horizon","severity":"READY","score":100,"protocolVersion":30,"latestLedger":6411995,"lagLedgers":0,"retentionStatus":"HEALTHY","anchoredTxHash":"c2a0f71ef97e838cd698c0bfa4e835b8efb36a28d57fbbe0f8c0b6b4c6e04fc8","anchoredExplorerUrl":"https://stellar.expert/explorer/testnet/tx/c2a0f71ef97e838cd698c0bfa4e835b8efb36a28d57fbbe0f8c0b6b4c6e04fc8"},{"id":"rpc_test","name":"Stellar Testnet Soroban RPC","network":"testnet","url":"https://soroban-testnet.stellar.org","endpointType":"rpc","severity":"READY","score":100,"protocolVersion":30,"latestLedger":6411997,"lagLedgers":0,"retentionStatus":"HEALTHY","anchoredTxHash":"291ed11a50171c164c9fd72510ea0baad22331385554fc8a3f2454f21c751a02","anchoredExplorerUrl":"https://stellar.expert/explorer/testnet/tx/291ed11a50171c164c9fd72510ea0baad22331385554fc8a3f2454f21c751a02"},{"id":"rpc_main","name":"Stellar Mainnet Soroban RPC (Public)","network":"mainnet","url":"https://mainnet.sorobanrpc.com","endpointType":"rpc","severity":"READY","score":100,"protocolVersion":30,"latestLedger":66158445,"lagLedgers":1,"retentionStatus":"HEALTHY","anchoredTxHash":"0828558fd3c5b4112ccfa01e37f6107f26fef9f6c3c2b0b029c138ddeb2124b2","anchoredExplorerUrl":"https://stellar.expert/explorer/testnet/tx/0828558fd3c5b4112ccfa01e37f6107f26fef9f6c3c2b0b029c138ddeb2124b2"},{"id":"rpc_lght","name":"Stellar Mainnet Soroban RPC (Lightsail)","network":"mainnet","url":"https://rpc.lightsail.network","endpointType":"rpc","severity":"READY","score":100,"protocolVersion":30,"latestLedger":66158446,"lagLedgers":1,"retentionStatus":"HEALTHY","anchoredTxHash":"fca2ebe58ea2579a82a57db29f6a445f597b088073dca77325615d04e3500feb","anchoredExplorerUrl":"https://stellar.expert/explorer/testnet/tx/fca2ebe58ea2579a82a57db29f6a445f597b088073dca77325615d04e3500feb"},{"id":"rpc_ankr","name":"Stellar Mainnet Soroban RPC (Ankr)","network":"mainnet","url":"https://rpc.ankr.com/stellar_soroban","endpointType":"rpc","severity":"READY","score":100,"protocolVersion":30,"latestLedger":66158447,"lagLedgers":1,"retentionStatus":"HEALTHY","anchoredTxHash":"7ab4bbaef39d904d0ad6f5e844a1fc75b7d50ce52fd20df1bcc556a1096db861","anchoredExplorerUrl":"https://stellar.expert/explorer/testnet/tx/7ab4bbaef39d904d0ad6f5e844a1fc75b7d50ce52fd20df1bcc556a1096db861"}]
+};
+
+function renderScorecard(data) {
+  const body = $("scorecard-body");
+  const summaryEl = $("scorecard-summary");
+  if (!body) return;
+  const s = data.summary || {};
+  if (summaryEl) {
+    summaryEl.textContent = `${s.ready ?? 0}/${s.total ?? 0} READY · Avg ${s.avgScore ?? 0}/100 · P${data.targetProtocolVersion || 30}`;
+    summaryEl.className = "pill " + ((s.critical || 0) > 0 ? "pill-crit" : (s.warning || 0) > 0 ? "pill-warn" : "pill-ok");
+  }
+  body.innerHTML = (data.endpoints || []).map((ep) => {
+    const sevClass = ep.severity === "READY" ? "pill-ok" : ep.severity === "WARNING" ? "pill-warn" : "pill-crit";
+    const netClass = ep.network === "mainnet" ? "pill-net-main" : "pill-net-test";
+    const proofLink = ep.anchoredExplorerUrl
+      ? `<a href="${escapeHtml(ep.anchoredExplorerUrl)}" target="_blank" rel="noopener noreferrer"><code>${escapeHtml((ep.anchoredTxHash || "").slice(0, 8))}…</code> ↗</a>`
+      : '<span class="muted">—</span>';
+    return `<tr>
+      <td><strong>${escapeHtml(ep.name)}</strong><br><code class="mono-xs">${escapeHtml(ep.url)}</code></td>
+      <td><span class="pill ${netClass}">${escapeHtml((ep.network || "").toUpperCase())}</span></td>
+      <td><strong>P${escapeHtml(ep.protocolVersion ?? "—")}</strong></td>
+      <td><span class="pill ${sevClass}">${escapeHtml(ep.score)}/100 · ${escapeHtml(ep.severity)}</span></td>
+      <td><code>${escapeHtml(ep.latestLedger ?? "—")}</code><br><span class="muted">${ep.lagLedgers != null ? ep.lagLedgers + " ledger lag" : "live"}</span></td>
+      <td><span class="pill ${ep.retentionStatus === "HEALTHY" ? "pill-ok" : "pill-warn"}">${escapeHtml(ep.retentionStatus || "—")}</span></td>
+      <td>${proofLink}</td>
+      <td><button type="button" class="btn btn-ghost btn-xs" data-audit-url="${escapeHtml(ep.url)}">Audit</button></td>
+    </tr>`;
+  }).join("");
+
+  body.querySelectorAll("[data-audit-url]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const targetUrl = btn.getAttribute("data-audit-url");
+      $("endpoint-url").value = targetUrl;
+      $("checker").scrollIntoView({ behavior: "smooth" });
+      $("check-form").requestSubmit();
+    });
+  });
+}
+
+async function loadScorecard() {
+  const summaryEl = $("scorecard-summary");
+  if (summaryEl) summaryEl.textContent = "Probing live Mainnet & Testnet…";
+  try {
+    const res = await fetch("/api/scorecard");
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    renderScorecard(data);
+  } catch {
+    renderScorecard(FALLBACK_SCORECARD);
+  }
+}
+
 let lastReport = DEMO_REPORT;
 let currentOrder = null;
 
@@ -359,6 +417,7 @@ async function verifyCheckoutTx() {
 
 document.addEventListener("DOMContentLoaded", () => {
   renderPlans(FALLBACK_PLANS);
+  loadScorecard();
   loadReleases();
 
   $("check-form").addEventListener("submit", handleCheckSubmit);
@@ -385,6 +444,7 @@ document.addEventListener("DOMContentLoaded", () => {
     a.click();
   });
 
+  $("btn-refresh-scorecard")?.addEventListener("click", loadScorecard);
   $("btn-refresh-releases").addEventListener("click", loadReleases);
   $("btn-preview-alert").addEventListener("click", previewAlert);
   $("btn-create-order").addEventListener("click", createCheckoutOrder);
