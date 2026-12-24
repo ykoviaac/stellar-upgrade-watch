@@ -8,6 +8,72 @@
 
 ---
 
+## How to run
+
+Judges can use the live app or run the full UI and API locally with one command. No secrets are required for local development.
+
+- **Live app:** [https://stellar-upgrade-watch.netlify.app](https://stellar-upgrade-watch.netlify.app)
+
+### Prerequisites
+
+- **Node.js 22+** and **npm**
+- **git** (to clone the repository)
+- Optional: **Rust + Cargo** with the `wasm32v1-none` target, only if you want to run the Soroban contract tests (`cd contracts/readiness-registry && cargo test`)
+
+### Clone and install
+
+```bash
+git clone https://github.com/ykoviaac/stellar-upgrade-watch.git
+cd stellar-upgrade-watch
+npm ci
+```
+
+### Environment variables
+
+All variables below are **optional locally**. The local server uses in-memory KV and built-in defaults, so judges can start the app with no `.env` file and no secrets. Never commit real secrets, private keys, or live receiving addresses.
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `PORT` | `8888` | Local HTTP port for `npm run dev` |
+| `TARGET_PROTOCOL_VERSION` | `30` | Protocol version used by health, check, scorecard, and canary routes |
+| `ALLOWED_ORIGIN` | `*` | CORS `Access-Control-Allow-Origin` value |
+| `DEFAULT_CANARY_TARGETS` | `https://soroban-testnet.stellar.org,https://horizon-testnet.stellar.org` | Comma-separated canary probe URLs |
+| `STELLAR_PUBLIC_ADDRESS` | `<STELLAR_PUBLIC_ADDRESS>` | Public Stellar receiving address shown at checkout |
+| `SOLANA_PUBLIC_ADDRESS` | `<SOLANA_PUBLIC_ADDRESS>` | Public Solana receiving address shown at checkout |
+| `SIGNING_SECRET` | `dev-local-signing-secret-change-in-prod` | HMAC secret for 30-day license tokens (min 16 characters) |
+| `ALERT_WEBHOOK_SECRET` | unset | Optional HMAC secret for outbound webhook alerts |
+| `ALERT_CHANNEL` | `webhook` | Canary alert channel (`webhook`, `telegram`, or `discord`) |
+| `ALERT_TARGET_URL` | unset | Webhook or Discord URL; canary stays in dry-run when unset |
+| `TELEGRAM_CHAT_ID` | unset | Telegram chat id for canary alerts |
+| `ALLOW_TEST_X402_PROOF` | unset | Set to `true` only to accept test x402 payment proofs |
+
+### One-command local start
+
+```bash
+npm run dev
+```
+
+This starts [http://localhost:8888](http://localhost:8888), serving the static UI from `public/` and routing `/api/*` to the Worker handler. Override the port with `PORT=3000 npm run dev`.
+
+```bash
+curl -s http://localhost:8888/api/health
+curl -s http://localhost:8888/api/scorecard
+curl -s "http://localhost:8888/api/check?url=https://soroban-testnet.stellar.org"
+```
+
+### Verify
+
+```bash
+npm run lint:syntax
+npm test
+npm run smoke
+npm run verify:onchain
+npm run gate
+cd contracts/readiness-registry && cargo test
+```
+
+---
+
 ## What's New in v2
 
 1. **Deployed Soroban Testnet Readiness Registry (`contracts/readiness-registry/`):**
