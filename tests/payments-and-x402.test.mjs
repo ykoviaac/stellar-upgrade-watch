@@ -22,10 +22,10 @@ const TEST_ENV = {
   SIGNING_SECRET: "unit-test-hmac-secret-at-least-32-chars"
 };
 
-test("token display order defaults to Solana USDT followed by Solana USDC, Stellar USDC, Stellar XLM", () => {
+test("token display order defaults to Stellar USDC followed by Stellar XLM, Solana USDT, Solana USDC", () => {
   assert.deepEqual(
     TOKENS.map((t) => t.id),
-    ["solana-usdt", "solana-usdc", "stellar-usdc", "stellar-xlm"]
+    ["stellar-usdc", "stellar-xlm", "solana-usdt", "solana-usdc"]
   );
   assert.equal(TOKENS[0].default, true);
 });
@@ -122,7 +122,7 @@ test("x402 endpoint returns 402 Payment Required when unpaid and 200 OK with val
   assert.ok(unpaidRes.headers.get("x-payment-required"));
   const body402 = await unpaidRes.json();
   assert.equal(body402.paymentRequirements.priceUsd, 0.05);
-  assert.equal(body402.paymentRequirements.accepts[0].payTo, "<SOLANA_PUBLIC_ADDRESS>");
+  assert.equal(body402.paymentRequirements.accepts[0].payTo, "<STELLAR_PUBLIC_ADDRESS>");
 
   // Issue a valid license token via mock Solana order
   const kv = createMemoryKv();

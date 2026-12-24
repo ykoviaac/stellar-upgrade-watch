@@ -17,19 +17,19 @@ export function buildX402Challenge({ resourceUrl, env = {} }) {
     accepts: [
       {
         scheme: "exact",
-        network: "solana-mainnet",
-        asset: solUsdt.mint,
-        symbol: "USDT",
-        maxAmountRequired: String(Math.round(X402_CONFIG.priceUsd * 10 ** solUsdt.decimals)),
-        payTo: getRecipientAddress(solUsdt, env)
-      },
-      {
-        scheme: "exact",
         network: "stellar-mainnet",
         asset: `${stellarUsdc.assetCode}:${stellarUsdc.issuer}`,
         symbol: "USDC",
         maxAmountRequired: String(Math.round(X402_CONFIG.priceUsd * 10 ** stellarUsdc.decimals)),
         payTo: getRecipientAddress(stellarUsdc, env)
+      },
+      {
+        scheme: "exact",
+        network: "solana-mainnet",
+        asset: solUsdt.mint,
+        symbol: "USDT",
+        maxAmountRequired: String(Math.round(X402_CONFIG.priceUsd * 10 ** solUsdt.decimals)),
+        payTo: getRecipientAddress(solUsdt, env)
       }
     ]
   };

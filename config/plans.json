@@ -1,11 +1,11 @@
 {
-  "version": "1.0.0",
+  "version": "2.0.0",
   "targetProtocolVersion": 30,
   "billingCycleDays": 30,
   "x402": {
     "priceUsd": 0.05,
     "description": "Pay-per-check instant Stellar RPC/Horizon/Soroban upgrade readiness audit via HTTP 402.",
-    "defaultTokenId": "solana-usdt"
+    "defaultTokenId": "stellar-usdc"
   },
   "plans": [
     {
@@ -65,49 +65,13 @@
   ],
   "tokens": [
     {
-      "id": "solana-usdt",
+      "id": "stellar-usdc",
       "displayOrder": 1,
       "default": true,
-      "chain": "solana",
-      "chainName": "Solana",
-      "symbol": "USDT",
-      "label": "Solana USDT (Default)",
-      "type": "spl",
-      "mint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
-      "decimals": 6,
-      "isStablecoin": true,
-      "memoSupported": false,
-      "uniqueCentTag": true,
-      "recipientEnvKey": "SOLANA_PUBLIC_ADDRESS",
-      "recipientPlaceholder": "<SOLANA_PUBLIC_ADDRESS>",
-      "rpcUrl": "https://api.mainnet-beta.solana.com"
-    },
-    {
-      "id": "solana-usdc",
-      "displayOrder": 2,
-      "default": false,
-      "chain": "solana",
-      "chainName": "Solana",
-      "symbol": "USDC",
-      "label": "Solana USDC",
-      "type": "spl",
-      "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
-      "decimals": 6,
-      "isStablecoin": true,
-      "memoSupported": false,
-      "uniqueCentTag": true,
-      "recipientEnvKey": "SOLANA_PUBLIC_ADDRESS",
-      "recipientPlaceholder": "<SOLANA_PUBLIC_ADDRESS>",
-      "rpcUrl": "https://api.mainnet-beta.solana.com"
-    },
-    {
-      "id": "stellar-usdc",
-      "displayOrder": 3,
-      "default": false,
       "chain": "stellar",
       "chainName": "Stellar",
       "symbol": "USDC",
-      "label": "Stellar USDC",
+      "label": "Stellar USDC (Default)",
       "type": "stellar_asset",
       "assetCode": "USDC",
       "issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
@@ -121,7 +85,7 @@
     },
     {
       "id": "stellar-xlm",
-      "displayOrder": 4,
+      "displayOrder": 2,
       "default": false,
       "chain": "stellar",
       "chainName": "Stellar",
@@ -139,6 +103,42 @@
       "recipientEnvKey": "STELLAR_PUBLIC_ADDRESS",
       "recipientPlaceholder": "<STELLAR_PUBLIC_ADDRESS>",
       "horizonUrl": "https://horizon.stellar.org"
+    },
+    {
+      "id": "solana-usdt",
+      "displayOrder": 3,
+      "default": false,
+      "chain": "solana",
+      "chainName": "Solana",
+      "symbol": "USDT",
+      "label": "Solana USDT",
+      "type": "spl",
+      "mint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+      "decimals": 6,
+      "isStablecoin": true,
+      "memoSupported": false,
+      "uniqueCentTag": true,
+      "recipientEnvKey": "SOLANA_PUBLIC_ADDRESS",
+      "recipientPlaceholder": "<SOLANA_PUBLIC_ADDRESS>",
+      "rpcUrl": "https://api.mainnet-beta.solana.com"
+    },
+    {
+      "id": "solana-usdc",
+      "displayOrder": 4,
+      "default": false,
+      "chain": "solana",
+      "chainName": "Solana",
+      "symbol": "USDC",
+      "label": "Solana USDC",
+      "type": "spl",
+      "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "decimals": 6,
+      "isStablecoin": true,
+      "memoSupported": false,
+      "uniqueCentTag": true,
+      "recipientEnvKey": "SOLANA_PUBLIC_ADDRESS",
+      "recipientPlaceholder": "<SOLANA_PUBLIC_ADDRESS>",
+      "rpcUrl": "https://api.mainnet-beta.solana.com"
     }
   ]
 }

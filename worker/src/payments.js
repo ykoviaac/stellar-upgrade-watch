@@ -1,6 +1,6 @@
 /**
  * Stellar Upgrade Watch — Self-Serve 30-Day Prepaid Crypto Checkout & Verifier
- * Supports Solana USDT (default), Solana USDC, Stellar USDC, and Stellar XLM.
+ * Supports Stellar USDC (default), Stellar XLM, Solana USDT, and Solana USDC.
  * Uses Web Crypto HMAC-SHA256 for 30-day license tokens and KV for replay protection.
  */
 
@@ -65,7 +65,7 @@ export async function fetchXlmUsdRate(fetchFn = globalThis.fetch) {
 
 export async function createOrder({
   planId,
-  tokenId = "solana-usdt",
+  tokenId = "stellar-usdc",
   env = {},
   fetchFn = globalThis.fetch
 }) {

@@ -1,0 +1,59 @@
+name: "Stellar Upgrade Watch — CI Readiness Gate"
+description: "Fail CI if Stellar RPC or Horizon endpoints drift behind the target protocol version, lag, or lose 7-day Soroban event retention."
+author: "Ykoviaac Leblancis"
+branding:
+  icon: "shield"
+  color: "blue"
+
+inputs:
+  urls:
+    description: "Comma- or space-separated Stellar RPC / Horizon URLs to audit."
+    required: true
+    default: "https://horizon.stellar.org,https://mainnet.sorobanrpc.com"
+  target-protocol:
+    description: "Minimum required Stellar protocol version (e.g., 30)."
+    required: false
+    default: "30"
+  min-score:
+    description: "Minimum required readiness score (0-100)."
+    required: false
+    default: "80"
+  max-lag:
+    description: "Maximum allowed ledger lag."
+    required: false
+    default: "30"
+  require-retention-healthy:
+    description: "Fail if 7-day RPC event retention is not HEALTHY (true/false)."
+    required: false
+    default: "true"
+  timeout-ms:
+    description: "Per-endpoint HTTP timeout in milliseconds."
+    required: false
+    default: "10000"
+
+outputs:
+  passed:
+    description: "true if all endpoints passed every gate threshold, false otherwise."
+    value: ${{ steps.gate.outputs.passed }}
+  summary-json:
+    description: "JSON summary of total, passedCount, and failedCount."
+    value: ${{ steps.gate.outputs.summary-json }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Setup Node.js 22
+      uses: actions/setup-node@v4
+      with:
+        node-version: "22"
+    - name: Run Stellar Upgrade Watch Readiness Gate
+      id: gate
+      shell: bash
+      env:
+        INPUT_URLS: ${{ inputs.urls }}
+        INPUT_TARGET_PROTOCOL: ${{ inputs.target-protocol }}
+        INPUT_MIN_SCORE: ${{ inputs.min-score }}
+        INPUT_MAX_LAG: ${{ inputs.max-lag }}
+        INPUT_REQUIRE_RETENTION_HEALTHY: ${{ inputs.require-retention-healthy }}
+        INPUT_TIMEOUT_MS: ${{ inputs.timeout-ms }}
+      run: node "${{ github.action_path }}/scripts/readiness-gate.mjs"

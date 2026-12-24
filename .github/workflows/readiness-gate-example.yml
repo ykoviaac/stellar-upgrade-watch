@@ -1,0 +1,21 @@
+name: Stellar Protocol Upgrade Readiness Gate (Example)
+
+on:
+  pull_request:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+jobs:
+  readiness-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check Stellar Mainnet & Testnet RPC/Horizon Readiness
+        uses: ./
+        with:
+          urls: "https://horizon.stellar.org,https://mainnet.sorobanrpc.com,https://soroban-testnet.stellar.org"
+          target-protocol: "30"
+          min-score: "90"
+          max-lag: "15"
+          require-retention-healthy: "true"
