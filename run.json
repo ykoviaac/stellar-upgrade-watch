@@ -1,0 +1,156 @@
+{
+  "project": "stellar-upgrade-watch",
+  "version": "2.0.0",
+  "verifiedAt": "2026-12-26T18:51:58.628Z",
+  "network": "Stellar Testnet",
+  "contractId": "CCEHCBP7AMDHTZ47UALULNEFU46SL2GUUXQYSJVCMURTVI7GQLNOUNLX",
+  "contractExplorerUrl": "https://stellar.expert/explorer/testnet/contract/CCEHCBP7AMDHTZ47UALULNEFU46SL2GUUXQYSJVCMURTVI7GQLNOUNLX",
+  "wasmSha256": "870953c6d2ebd0c93db7eea908508439960e4d79c459529ede596ef851b2e2aa",
+  "summary": {
+    "passed": 15,
+    "total": 15,
+    "allPassed": true
+  },
+  "onChainTransactions": [
+    {
+      "label": "WASM Upload Tx",
+      "txHash": "31464b8441b48a59bff0657882c6531b9fd6fcb1b66dc2b400436702891cfd07",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/31464b8441b48a59bff0657882c6531b9fd6fcb1b66dc2b400436702891cfd07",
+      "status": "SUCCESS",
+      "ledger": 6411994,
+      "passed": true
+    },
+    {
+      "label": "Contract Deploy Tx",
+      "txHash": "2960fd2bc57e10dc6d1acb69b0e74c48780ea83319d50f8326d2d9aa8db1234f",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/2960fd2bc57e10dc6d1acb69b0e74c48780ea83319d50f8326d2d9aa8db1234f",
+      "status": "SUCCESS",
+      "ledger": 6411995,
+      "passed": true
+    },
+    {
+      "label": "Attestation #1 (hz_main)",
+      "txHash": "8045ec602da45807282bc9ddd85827c7a4de2a78564b3ee9e32b892f973fee1c",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/8045ec602da45807282bc9ddd85827c7a4de2a78564b3ee9e32b892f973fee1c",
+      "status": "SUCCESS",
+      "ledger": 6411996,
+      "passed": true
+    },
+    {
+      "label": "Attestation #2 (hz_test)",
+      "txHash": "c2a0f71ef97e838cd698c0bfa4e835b8efb36a28d57fbbe0f8c0b6b4c6e04fc8",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/c2a0f71ef97e838cd698c0bfa4e835b8efb36a28d57fbbe0f8c0b6b4c6e04fc8",
+      "status": "SUCCESS",
+      "ledger": 6411997,
+      "passed": true
+    },
+    {
+      "label": "Attestation #3 (rpc_test)",
+      "txHash": "291ed11a50171c164c9fd72510ea0baad22331385554fc8a3f2454f21c751a02",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/291ed11a50171c164c9fd72510ea0baad22331385554fc8a3f2454f21c751a02",
+      "status": "SUCCESS",
+      "ledger": 6411998,
+      "passed": true
+    },
+    {
+      "label": "Attestation #4 (rpc_main)",
+      "txHash": "0828558fd3c5b4112ccfa01e37f6107f26fef9f6c3c2b0b029c138ddeb2124b2",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/0828558fd3c5b4112ccfa01e37f6107f26fef9f6c3c2b0b029c138ddeb2124b2",
+      "status": "SUCCESS",
+      "ledger": 6411999,
+      "passed": true
+    },
+    {
+      "label": "Attestation #5 (rpc_lght)",
+      "txHash": "fca2ebe58ea2579a82a57db29f6a445f597b088073dca77325615d04e3500feb",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/fca2ebe58ea2579a82a57db29f6a445f597b088073dca77325615d04e3500feb",
+      "status": "SUCCESS",
+      "ledger": 6412000,
+      "passed": true
+    },
+    {
+      "label": "Attestation #6 (rpc_ankr)",
+      "txHash": "7ab4bbaef39d904d0ad6f5e844a1fc75b7d50ce52fd20df1bcc556a1096db861",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/7ab4bbaef39d904d0ad6f5e844a1fc75b7d50ce52fd20df1bcc556a1096db861",
+      "status": "SUCCESS",
+      "ledger": 6412001,
+      "passed": true
+    },
+    {
+      "label": "v1 manageData Proof Tx",
+      "txHash": "08eba2372e7d9bf85bb25f56b1c0d4050ce18a6d532ac39ce8f341a68deb20f4",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/08eba2372e7d9bf85bb25f56b1c0d4050ce18a6d532ac39ce8f341a68deb20f4",
+      "status": "SUCCESS",
+      "ledger": 6394803,
+      "passed": true
+    }
+  ],
+  "endpointChecks": [
+    {
+      "name": "Stellar Mainnet Horizon",
+      "network": "Mainnet",
+      "url": "https://horizon.stellar.org",
+      "endpointType": "horizon",
+      "status": "healthy",
+      "protocolVersion": 30,
+      "latestLedger": 66203930,
+      "passed": true,
+      "detail": "P30 · ledger 66203930 · 30.0.1"
+    },
+    {
+      "name": "Stellar Testnet Horizon",
+      "network": "Testnet",
+      "url": "https://horizon-testnet.stellar.org",
+      "endpointType": "horizon",
+      "status": "healthy",
+      "protocolVersion": 30,
+      "latestLedger": 6457491,
+      "passed": true,
+      "detail": "P30 · ledger 6457491 · 30.0.0"
+    },
+    {
+      "name": "Stellar Testnet Soroban RPC",
+      "network": "Testnet",
+      "url": "https://soroban-testnet.stellar.org",
+      "endpointType": "rpc",
+      "status": "healthy",
+      "protocolVersion": 30,
+      "latestLedger": 6457491,
+      "passed": true,
+      "detail": "P30 · ledger 6457491 · window 120960"
+    },
+    {
+      "name": "Stellar Mainnet Soroban RPC (Public)",
+      "network": "Mainnet",
+      "url": "https://mainnet.sorobanrpc.com",
+      "endpointType": "rpc",
+      "status": "healthy",
+      "protocolVersion": 30,
+      "latestLedger": 66203930,
+      "passed": true,
+      "detail": "P30 · ledger 66203930 · window 120960"
+    },
+    {
+      "name": "Stellar Mainnet Soroban RPC (Lightsail)",
+      "network": "Mainnet",
+      "url": "https://rpc.lightsail.network",
+      "endpointType": "rpc",
+      "status": "healthy",
+      "protocolVersion": 30,
+      "latestLedger": 66203930,
+      "passed": true,
+      "detail": "P30 · ledger 66203930 · window 120960"
+    },
+    {
+      "name": "Stellar Mainnet Soroban RPC (Ankr)",
+      "network": "Mainnet",
+      "url": "https://rpc.ankr.com/stellar_soroban",
+      "endpointType": "rpc",
+      "status": "healthy",
+      "protocolVersion": 30,
+      "latestLedger": 66203930,
+      "passed": true,
+      "detail": "P30 · ledger 66203930 · window 120960"
+    }
+  ]
+}
