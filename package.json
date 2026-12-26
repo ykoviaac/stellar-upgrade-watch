@@ -15,6 +15,7 @@
     "testnet:proof": "node scripts/testnet-proof.mjs",
     "lint:syntax": "node -e \"import('node:fs').then(async fs => { const { execFileSync } = await import('node:child_process'); const files = []; function walk(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { if (e.name === 'node_modules' || e.name.startsWith('.')) continue; const p = d + '/' + e.name; if (e.isDirectory()) walk(p); else if (p.endsWith('.js') || p.endsWith('.mjs')) files.push(p); } } walk('.'); for (const f of files) execFileSync('node', ['--check', f], { stdio: 'inherit' }); console.log('Syntax OK (' + files.length + ' files)'); })\"",
     "gate": "node scripts/readiness-gate.mjs",
+    "verify": "bash scripts/verify.sh",
     "verify:onchain": "node scripts/verify-onchain.mjs"
   },
   "dependencies": {

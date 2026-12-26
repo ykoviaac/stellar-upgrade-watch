@@ -61,6 +61,11 @@ curl -s http://localhost:8888/api/scorecard
 curl -s "http://localhost:8888/api/check?url=https://soroban-testnet.stellar.org"
 ```
 
+### One-command verification
+
+Run `./scripts/verify.sh` or `npm run verify` to execute syntax checks, unit tests, and live on-chain verification.
+The live run writes [`run.json`](run.json).
+
 ### Verify
 
 ```bash
