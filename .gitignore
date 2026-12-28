@@ -11,3 +11,6 @@ deploy-private.sh
 .DS_Store
 contracts/**/target/
 target/
+
+# Local drafts stay off the public repo
+growth/

@@ -7,6 +7,7 @@
 import { checkEndpoint, DEFAULT_TARGET_PROTOCOL } from "./checker.js";
 import { getReleaseWatcherSnapshot } from "./releases.js";
 import { runPublicScorecard, getRegistryManifest } from "./scorecard.js";
+import { runUpgradeWatcher, CURATED_WATCHED_CONTRACTS } from "./upgrades.js";
 import { dispatchAlert, runCanarySuite } from "./alerts.js";
 import { PLANS, TOKENS, X402_CONFIG, createOrder, verifyPaymentAndIssueLicense, getRecipientAddress } from "./payments.js";
 import { handleX402Check } from "./x402.js";
@@ -102,6 +103,43 @@ export async function handleRequest(request, env = {}, ctx = {}, fetchFn = globa
 
     if (path === "/api/registry" && request.method === "GET") {
       return jsonResponse(getRegistryManifest(), 200, env);
+    }
+
+    if (path === "/api/upgrades" && (request.method === "GET" || request.method === "POST")) {
+      let targets = CURATED_WATCHED_CONTRACTS;
+      let includeEvents = url.searchParams.get("events") !== "false";
+
+      if (request.method === "GET") {
+        const contractsParam = url.searchParams.get("contracts");
+        const networkParam = (url.searchParams.get("network") || "testnet").toLowerCase();
+        const baselineParam = url.searchParams.get("baseline") || null;
+        if (contractsParam) {
+          targets = contractsParam
+            .split(",")
+            .map((c) => c.trim())
+            .filter(Boolean)
+            .map((contractId) => ({
+              contractId,
+              label: `Watched ${contractId.slice(0, 8)}…`,
+              network: networkParam,
+              category: "Custom",
+              baselineWasmHash: baselineParam
+            }));
+        }
+      } else {
+        const body = await request.json().catch(() => ({}));
+        if (Array.isArray(body.contracts) && body.contracts.length > 0) {
+          targets = body.contracts.map((item) =>
+            typeof item === "string"
+              ? { contractId: item.trim(), network: body.network || "testnet", category: "Custom" }
+              : item
+          );
+        }
+        if (typeof body.includeEvents === "boolean") includeEvents = body.includeEvents;
+      }
+
+      const feed = await runUpgradeWatcher({ contracts: targets, includeEvents, fetchFn });
+      return jsonResponse(feed, 200, env);
     }
 
     if (path === "/api/releases" && request.method === "GET") {

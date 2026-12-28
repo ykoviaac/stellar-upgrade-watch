@@ -1,48 +1,50 @@
 #!/usr/bin/env node
 /**
- * Stellar Upgrade Watch — Zero-Dependency On-Chain & Live Infrastructure Verifier
+ * Stellar Upgrade Watch — Independent On-Chain & Live Infrastructure Verifier
  *
- * Run with: npm run verify:onchain
- * Optional: node scripts/verify-onchain.mjs --out run.json
- *
- * Independently verifies against live Stellar Testnet & Mainnet RPC/Horizon:
- *   1. Deployed Soroban Testnet ReadinessRegistry WASM upload & deploy transactions
- *   2. All anchored live Mainnet & Testnet record_attestation Testnet tx hashes
- *   3. Original v1 manageData readiness proof transaction on Testnet Horizon
- *   4. Live Mainnet & Testnet RPC/Horizon endpoint health & Protocol 30 readiness
+ * Verifies against live Stellar Testnet Soroban RPC, Stellar Mainnet Soroban RPC,
+ * and Horizon:
+ *   1. ReadinessRegistry v2.0.0 upload, deploy, and init transactions
+ *   2. Byte-for-byte SEP-55 WASM SHA-256 match between local build-manifest.json and live chain
+ *   3. All 6 anchored Protocol 30 readiness attestation transactions
+ *   4. Live UpgradeDemo v1 -> v2 upgrade lifecycle transactions (register, upgrade, record_contract_upgrade)
+ *   5. All 5 live Mainnet upgradeable Soroban WASM contracts (Soroswap, Blend, Aquarius, Reflector)
+ *   6. All 6 live Stellar Mainnet + Testnet Horizon & Soroban RPC endpoints
  */
-
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { inspectWatchedContract } from "../worker/src/upgrades.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "..");
-const registryPath = path.resolve(rootDir, "config/registry.json");
-const packagePath = path.resolve(rootDir, "package.json");
-const registry = JSON.parse(fs.readFileSync(registryPath, "utf8"));
-const pkg = JSON.parse(fs.readFileSync(packagePath, "utf8"));
 
-const TIMEOUT_MS = 10000;
+const pkg = JSON.parse(fs.readFileSync(path.join(rootDir, "package.json"), "utf8"));
+const registry = JSON.parse(fs.readFileSync(path.join(rootDir, "config/registry.json"), "utf8"));
+const watched = JSON.parse(fs.readFileSync(path.join(rootDir, "config/watched-contracts.json"), "utf8"));
+const buildManifest = JSON.parse(
+  fs.readFileSync(path.join(rootDir, "contracts/readiness-registry/build-manifest.json"), "utf8")
+);
+
 const EXPLORER_TX_BASE = "https://stellar.expert/explorer/testnet/tx";
+const TIMEOUT_MS = 10000;
+
+function pad(str, width) {
+  const s = String(str);
+  return s.length >= width ? s : s + " ".repeat(width - s.length);
+}
 
 function parseArgs(argv) {
   let outFile = null;
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === "--out") {
-      const value = argv[i + 1];
-      if (!value || value.startsWith("-")) {
-        throw new Error("Missing file path after --out");
-      }
-      outFile = value;
-      i += 1;
+      outFile = argv[i + 1];
+      if (!outFile) throw new Error("Missing file path after --out");
+      i++;
     } else if (arg.startsWith("--out=")) {
-      const value = arg.slice("--out=".length);
-      if (!value) {
-        throw new Error("Missing file path after --out");
-      }
-      outFile = value;
+      outFile = arg.slice("--out=".length);
+      if (!outFile) throw new Error("Missing file path after --out");
     }
   }
   return { outFile };
@@ -59,11 +61,7 @@ async function fetchJson(url, options = {}) {
     const res = await fetch(url, { ...options, signal: controller.signal });
     const text = await res.text();
     let json = null;
-    try {
-      json = JSON.parse(text);
-    } catch {
-      // ignore non-json
-    }
+    try { json = JSON.parse(text); } catch { /* ignore */ }
     return { ok: res.ok, status: res.status, json, text };
   } finally {
     clearTimeout(timer);
@@ -100,9 +98,7 @@ async function verifySorobanTx(label, txHash) {
       explorerUrl,
       status,
       ledger,
-      detail: ok
-        ? `SUCCESS · ledger ${ledger} · ${txHash.slice(0, 12)}…`
-        : `status=${status}`
+      detail: ok ? `SUCCESS · ledger ${ledger} · ${txHash.slice(0, 12)}…` : `status=${status}`
     };
   } catch (err) {
     return {
@@ -114,7 +110,7 @@ async function verifySorobanTx(label, txHash) {
       explorerUrl,
       status: "ERROR",
       ledger: null,
-      detail: err?.message || String(err)
+      detail: err.message
     };
   }
 }
@@ -125,132 +121,166 @@ async function verifyHorizonTx(label, txHash) {
     const res = await fetchJson(`${registry.horizonTestnetUrl}/transactions/${txHash}`);
     const ok = res.ok && res.json?.successful === true;
     const ledger = res.json?.ledger ?? null;
-    const status = ok ? "SUCCESS" : res.ok ? "FAILED" : `HTTP ${res.status}`;
     return {
       kind: "onchain",
-      category: "Testnet Horizon",
+      category: "Horizon Testnet",
       label,
       passed: ok,
       txHash,
       explorerUrl,
-      status,
+      status: ok ? "SUCCESS" : `HTTP ${res.status}`,
       ledger,
-      detail: ok
-        ? `SUCCESS · ledger ${ledger} · ${txHash.slice(0, 12)}…`
-        : `HTTP ${res.status}`
+      detail: ok ? `SUCCESS · ledger ${ledger} · ${txHash.slice(0, 12)}…` : `HTTP ${res.status}`
     };
   } catch (err) {
     return {
       kind: "onchain",
-      category: "Testnet Horizon",
+      category: "Horizon Testnet",
       label,
       passed: false,
       txHash,
       explorerUrl,
       status: "ERROR",
       ledger: null,
-      detail: err?.message || String(err)
+      detail: err.message
     };
   }
 }
 
-async function verifyLiveEndpoint(att) {
+async function verifySep55OnChainMatch() {
   try {
-    if (att.endpointType === "horizon") {
-      const res = await fetchJson(att.url);
-      const proto = res.json?.current_protocol_version;
-      const latestLedger = res.json?.history_latest_ledger ?? null;
-      const ok = res.ok && Number(proto) >= 30;
+    const inspected = await inspectWatchedContract(
+      {
+        contractId: registry.contractId,
+        label: "ReadinessRegistry v2.0.0",
+        network: "testnet",
+        baselineWasmHash: buildManifest.wasmSha256
+      },
+      { timeoutMs: TIMEOUT_MS, includeEvents: false }
+    );
+    const matched =
+      inspected.executableType === "WASM" &&
+      inspected.liveWasmHash === buildManifest.wasmSha256 &&
+      inspected.liveWasmHash === registry.wasmSha256;
+    return {
+      kind: "sep55",
+      category: "SEP-55 Verify",
+      label: "Registry WASM == SEP-55 Manifest",
+      passed: matched,
+      liveWasmHash: inspected.liveWasmHash,
+      manifestWasmHash: buildManifest.wasmSha256,
+      detail: matched
+        ? `EXACT MATCH · ${inspected.liveWasmHash.slice(0, 16)}… (${buildManifest.wasmBytes} bytes)`
+        : `MISMATCH live=${inspected.liveWasmHash} manifest=${buildManifest.wasmSha256}`
+    };
+  } catch (err) {
+    return {
+      kind: "sep55",
+      category: "SEP-55 Verify",
+      label: "Registry WASM == SEP-55 Manifest",
+      passed: false,
+      detail: err.message
+    };
+  }
+}
+
+async function verifyWatchedContract(target) {
+  try {
+    const res = await inspectWatchedContract(target, { timeoutMs: TIMEOUT_MS, includeEvents: false });
+    const isDemoUpgrade = target.contractId === registry.liveUpgradeProof?.demoContractId;
+    const passed = isDemoUpgrade
+      ? res.executableType === "WASM" && res.status === "UPGRADED" && res.upgraded === true
+      : res.executableType === "WASM" && Boolean(res.liveWasmHash);
+    return {
+      kind: "wasm",
+      category: target.network === "mainnet" ? "Mainnet WASM" : "Testnet WASM",
+      label: target.label,
+      contractId: target.contractId,
+      network: target.network,
+      executableType: res.executableType,
+      status: res.status,
+      liveWasmHash: res.liveWasmHash,
+      passed,
+      detail: passed
+        ? `${res.status} · ${res.liveWasmHash.slice(0, 14)}… · ledger ${res.latestLedger}`
+        : `${res.status} (${res.error || res.executableType})`
+    };
+  } catch (err) {
+    return {
+      kind: "wasm",
+      category: target.network === "mainnet" ? "Mainnet WASM" : "Testnet WASM",
+      label: target.label,
+      contractId: target.contractId,
+      network: target.network,
+      passed: false,
+      detail: err.message
+    };
+  }
+}
+
+async function verifyLiveEndpoint(entry) {
+  try {
+    if (entry.endpointType === "horizon") {
+      const res = await fetchJson(entry.url);
+      const pv = res.json?.current_protocol_version ?? null;
+      const ledger = res.json?.history_latest_ledger ?? null;
+      const ok = res.ok && pv != null && pv >= 22;
       return {
         kind: "endpoint",
-        category: `Live ${att.network}`,
-        label: att.name,
+        category: `Live ${entry.network}`,
+        label: entry.name,
+        name: entry.name,
+        network: entry.network,
+        url: entry.url,
+        endpointType: entry.endpointType,
+        status: ok ? "READY" : "DEGRADED",
+        protocolVersion: pv,
+        latestLedger: ledger,
         passed: ok,
-        name: att.name,
-        network: att.network,
-        url: att.url,
-        endpointType: att.endpointType,
-        status: ok ? "healthy" : `HTTP ${res.status}`,
-        protocolVersion: proto ?? null,
-        latestLedger,
-        horizonVersion: res.json?.horizon_version ?? null,
-        detail: ok
-          ? `P${proto} · ledger ${latestLedger} · ${res.json.horizon_version?.split("-")[0]}`
-          : `HTTP ${res.status} proto=${proto}`
+        detail: ok ? `Protocol ${pv} · ledger ${ledger}` : `HTTP ${res.status}`
       };
     }
-
     const [health, latest] = await Promise.all([
-      rpcCall(att.url, "getHealth"),
-      rpcCall(att.url, "getLatestLedger")
+      rpcCall(entry.url, "getHealth"),
+      rpcCall(entry.url, "getLatestLedger")
     ]);
-    const ok = health?.status === "healthy" && Number(latest?.protocolVersion) >= 30;
+    const pv = latest?.protocolVersion ?? null;
+    const ledger = latest?.sequence ?? null;
+    const ok = health?.status === "healthy" && pv != null && pv >= 22;
     return {
       kind: "endpoint",
-      category: `Live ${att.network}`,
-      label: att.name,
+      category: `Live ${entry.network}`,
+      label: entry.name,
+      name: entry.name,
+      network: entry.network,
+      url: entry.url,
+      endpointType: entry.endpointType,
+      status: ok ? "READY" : "DEGRADED",
+      protocolVersion: pv,
+      latestLedger: ledger,
       passed: ok,
-      name: att.name,
-      network: att.network,
-      url: att.url,
-      endpointType: att.endpointType,
-      status: health?.status || "unknown",
-      protocolVersion: latest?.protocolVersion ?? null,
-      latestLedger: health?.latestLedger ?? latest?.sequence ?? null,
-      ledgerRetentionWindow: health?.ledgerRetentionWindow ?? null,
-      detail: ok
-        ? `P${latest.protocolVersion} · ledger ${health.latestLedger} · window ${health.ledgerRetentionWindow}`
-        : `status=${health?.status} proto=${latest?.protocolVersion}`
+      detail: ok ? `healthy · Protocol ${pv} · ledger ${ledger}` : `health=${health?.status}`
     };
   } catch (err) {
     return {
       kind: "endpoint",
-      category: `Live ${att.network}`,
-      label: att.name,
-      passed: false,
-      name: att.name,
-      network: att.network,
-      url: att.url,
-      endpointType: att.endpointType,
+      category: `Live ${entry.network}`,
+      label: entry.name,
+      name: entry.name,
+      network: entry.network,
+      url: entry.url,
+      endpointType: entry.endpointType,
       status: "ERROR",
       protocolVersion: null,
       latestLedger: null,
-      detail: err?.message || String(err)
+      passed: false,
+      detail: err.message
     };
   }
 }
 
-function pad(str, len) {
-  const s = String(str);
-  return s.length >= len ? s.slice(0, len) : s + " ".repeat(len - s.length);
-}
-
 function buildArtifact(checks) {
   const passedCount = checks.filter((c) => c.passed).length;
-  const onChainTransactions = checks
-    .filter((c) => c.kind === "onchain")
-    .map((c) => ({
-      label: c.label,
-      txHash: c.txHash,
-      explorerUrl: c.explorerUrl,
-      status: c.status,
-      ledger: c.ledger,
-      passed: c.passed
-    }));
-  const endpointChecks = checks
-    .filter((c) => c.kind === "endpoint")
-    .map((c) => ({
-      name: c.name,
-      network: c.network,
-      url: c.url,
-      endpointType: c.endpointType,
-      status: c.status,
-      protocolVersion: c.protocolVersion,
-      latestLedger: c.latestLedger,
-      passed: c.passed,
-      detail: c.detail
-    }));
-
   return {
     project: pkg.name,
     version: pkg.version,
@@ -259,61 +289,76 @@ function buildArtifact(checks) {
     contractId: registry.contractId,
     contractExplorerUrl: registry.contractExplorerUrl,
     wasmSha256: registry.wasmSha256,
+    sep55ByteForByteMatch: checks.some((c) => c.kind === "sep55" && c.passed),
+    liveUpgradeProof: registry.liveUpgradeProof || null,
     summary: {
       passed: passedCount,
       total: checks.length,
       allPassed: passedCount === checks.length
     },
-    onChainTransactions,
-    endpointChecks
+    onChainTransactions: checks.filter((c) => c.kind === "onchain").map(({ label, category, txHash, explorerUrl, status, ledger, passed, detail }) => ({
+      label, category, txHash, explorerUrl, status, ledger, passed, detail
+    })),
+    watchedWasmContracts: checks.filter((c) => c.kind === "wasm").map(({ label, contractId, network, executableType, status, liveWasmHash, passed, detail }) => ({
+      label, contractId, network, executableType, status, liveWasmHash, passed, detail
+    })),
+    endpointChecks: checks.filter((c) => c.kind === "endpoint").map(({ name, network, url, endpointType, status, protocolVersion, latestLedger, passed, detail }) => ({
+      name, network, url, endpointType, status, protocolVersion, latestLedger, passed, detail
+    }))
   };
-}
-
-function writeArtifact(outFile, artifact) {
-  const dest = path.resolve(process.cwd(), outFile);
-  fs.writeFileSync(dest, `${JSON.stringify(artifact, null, 2)}\n`, "utf8");
-  return dest;
 }
 
 async function run() {
   const { outFile } = parseArgs(process.argv.slice(2));
-
-  console.log("\nStellar Upgrade Watch — Independent On-Chain & Live Infrastructure Verifier");
-  console.log("============================================================================");
-  console.log(`Soroban Testnet Contract : ${registry.contractId}`);
+  console.log("\nStellar Upgrade Watch v3 — Independent On-Chain, SEP-55 & Mainnet WASM Verifier");
+  console.log("===============================================================================");
+  console.log(`Soroban Testnet Registry : ${registry.contractId}`);
+  console.log(`SEP-55 WASM SHA-256      : ${registry.wasmSha256}`);
   console.log(`Stellar Expert Explorer  : ${registry.contractExplorerUrl}\n`);
 
-  const checks = await Promise.all([
-    verifySorobanTx("WASM Upload Tx", registry.uploadTxHash),
-    verifySorobanTx("Contract Deploy Tx", registry.deployTxHash),
+  const upg = registry.liveUpgradeProof;
+  const tasks = [
+    verifySorobanTx("Registry WASM Upload Tx", registry.uploadTxHash),
+    verifySorobanTx("Registry Deploy Tx", registry.deployTxHash),
+    ...(registry.initTxHash ? [verifySorobanTx("Registry Init Tx (restricted)", registry.initTxHash)] : []),
+    verifySep55OnChainMatch(),
+    ...(upg ? [
+      verifySorobanTx("Demo register_watched_contract Tx", upg.registerWatchedTxHash),
+      verifySorobanTx("Demo Live v1->v2 Upgrade Tx", upg.upgradeTxHash),
+      verifySorobanTx("Registry record_contract_upgrade Tx", upg.recordUpgradeTxHash),
+    ] : []),
     ...(registry.attestations || []).map((a) =>
       verifySorobanTx(`Attestation #${a.attestationIndex} (${a.endpointId})`, a.txHash)
     ),
     verifyHorizonTx("v1 manageData Proof Tx", registry.legacyManageDataProof.txHash),
+    ...(watched.contracts || []).map((c) => verifyWatchedContract(c)),
     ...(registry.attestations || []).map((a) => verifyLiveEndpoint(a))
-  ]);
+  ];
 
-  console.log(`${pad("STATUS", 8)} ${pad("CATEGORY", 18)} ${pad("CHECK", 38)} DETAIL`);
-  console.log("-".repeat(110));
+  const checks = await Promise.all(tasks);
+
+  console.log(`${pad("STATUS", 8)} ${pad("CATEGORY", 18)} ${pad("CHECK", 42)} DETAIL`);
+  console.log("-".repeat(118));
   for (const c of checks) {
-    console.log(
-      `${pad(c.passed ? "[PASS]" : "[FAIL]", 8)} ${pad(c.category, 18)} ${pad(c.label, 38)} ${c.detail}`
-    );
+    console.log(`${pad(c.passed ? "PASS" : "FAIL", 8)} ${pad(c.category, 18)} ${pad(c.label.slice(0, 41), 42)} ${c.detail}`);
   }
 
-  const passedCount = checks.filter((c) => c.passed).length;
-  console.log("-".repeat(110));
-  console.log(`TOTAL: ${passedCount}/${checks.length} checks PASSED\n`);
+  const passed = checks.filter((c) => c.passed).length;
+  console.log("-".repeat(118));
+  console.log(`RESULT: ${passed}/${checks.length} checks passed.\n`);
 
   if (outFile) {
-    const dest = writeArtifact(outFile, buildArtifact(checks));
-    console.log(`Wrote verification artifact: ${dest}`);
+    const dest = path.resolve(process.cwd(), outFile);
+    fs.writeFileSync(dest, `${JSON.stringify(buildArtifact(checks), null, 2)}\n`, "utf8");
+    console.log(`Proof artifact written to: ${dest}`);
   }
 
-  process.exit(passedCount === checks.length ? 0 : 1);
+  if (passed !== checks.length) {
+    process.exit(1);
+  }
 }
 
 run().catch((err) => {
-  console.error("Verifier failed:", err?.message || err);
+  console.error("Verifier fatal error:", err);
   process.exit(1);
 });

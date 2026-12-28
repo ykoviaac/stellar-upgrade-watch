@@ -1,88 +1,233 @@
 {
   "project": "stellar-upgrade-watch",
-  "version": "2.0.0",
-  "verifiedAt": "2026-12-26T18:51:58.628Z",
+  "version": "3.0.0",
+  "verifiedAt": "2026-12-27T17:04:55.945Z",
   "network": "Stellar Testnet",
-  "contractId": "CCEHCBP7AMDHTZ47UALULNEFU46SL2GUUXQYSJVCMURTVI7GQLNOUNLX",
-  "contractExplorerUrl": "https://stellar.expert/explorer/testnet/contract/CCEHCBP7AMDHTZ47UALULNEFU46SL2GUUXQYSJVCMURTVI7GQLNOUNLX",
-  "wasmSha256": "870953c6d2ebd0c93db7eea908508439960e4d79c459529ede596ef851b2e2aa",
+  "contractId": "CAKX2H6LIJJIPKUKF5WG2GI37TDC4HOMVBQJK5IPUFG32HK7RYTMLIB3",
+  "contractExplorerUrl": "https://stellar.expert/explorer/testnet/contract/CAKX2H6LIJJIPKUKF5WG2GI37TDC4HOMVBQJK5IPUFG32HK7RYTMLIB3",
+  "wasmSha256": "1daed164d36ca6f7e173f34b1e2ef80a9fd9e5277fe05497789edf4ad1c80cd1",
+  "sep55ByteForByteMatch": true,
+  "liveUpgradeProof": {
+    "demoContractId": "CBXHD6RYIEBJOXAQJNT4A24TX3BM5HK25JJLHWE6DXBVB6ODBHEGWLCN",
+    "demoExplorerUrl": "https://stellar.expert/explorer/testnet/contract/CBXHD6RYIEBJOXAQJNT4A24TX3BM5HK25JJLHWE6DXBVB6ODBHEGWLCN",
+    "v1WasmSha256": "2a4601ca97afc9ebab78673e14f2e38b80504037f411f3022b154282b20f327d",
+    "v2WasmSha256": "fbb7432f31f14a980b9bf7f5801dca8182bed19d1fd8d25d234cf0508ac95909",
+    "registerWatchedTxHash": "04ab6747fef04d21c7cca2b8a609a5a08c46d45a811ab2b2233b68e6aec733d5",
+    "registerWatchedExplorerUrl": "https://stellar.expert/explorer/testnet/tx/04ab6747fef04d21c7cca2b8a609a5a08c46d45a811ab2b2233b68e6aec733d5",
+    "upgradeTxHash": "2a84800d0fcbe22ba3fb74c2d505b3c0044ced220b5cd8c5f3520d2c6a279452",
+    "upgradeTxLedger": 6473375,
+    "upgradeExplorerUrl": "https://stellar.expert/explorer/testnet/tx/2a84800d0fcbe22ba3fb74c2d505b3c0044ced220b5cd8c5f3520d2c6a279452",
+    "recordUpgradeTxHash": "c5814efe93949c3744c864caeb43886077ae4972f6c9f4d307b3daf2ce2e0e1c",
+    "recordUpgradeTxLedger": 6473376,
+    "recordUpgradeExplorerUrl": "https://stellar.expert/explorer/testnet/tx/c5814efe93949c3744c864caeb43886077ae4972f6c9f4d307b3daf2ce2e0e1c"
+  },
   "summary": {
-    "passed": 15,
-    "total": 15,
+    "passed": 27,
+    "total": 27,
     "allPassed": true
   },
   "onChainTransactions": [
     {
-      "label": "WASM Upload Tx",
-      "txHash": "31464b8441b48a59bff0657882c6531b9fd6fcb1b66dc2b400436702891cfd07",
-      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/31464b8441b48a59bff0657882c6531b9fd6fcb1b66dc2b400436702891cfd07",
+      "label": "Registry WASM Upload Tx",
+      "category": "Soroban Testnet",
+      "txHash": "0ee6ecfffc2fdbfdd6f18899748dc83fa4b0804bd32544ef073ddd2adb3cbafd",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/0ee6ecfffc2fdbfdd6f18899748dc83fa4b0804bd32544ef073ddd2adb3cbafd",
       "status": "SUCCESS",
-      "ledger": 6411994,
-      "passed": true
+      "ledger": 6473361,
+      "passed": true,
+      "detail": "SUCCESS · ledger 6473361 · 0ee6ecfffc2f…"
     },
     {
-      "label": "Contract Deploy Tx",
-      "txHash": "2960fd2bc57e10dc6d1acb69b0e74c48780ea83319d50f8326d2d9aa8db1234f",
-      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/2960fd2bc57e10dc6d1acb69b0e74c48780ea83319d50f8326d2d9aa8db1234f",
+      "label": "Registry Deploy Tx",
+      "category": "Soroban Testnet",
+      "txHash": "c78794dfc47e24d195293fd6fbf34e5f6b0f259cb65363927be84fcf2f7b68c6",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/c78794dfc47e24d195293fd6fbf34e5f6b0f259cb65363927be84fcf2f7b68c6",
       "status": "SUCCESS",
-      "ledger": 6411995,
-      "passed": true
+      "ledger": 6473362,
+      "passed": true,
+      "detail": "SUCCESS · ledger 6473362 · c78794dfc47e…"
+    },
+    {
+      "label": "Registry Init Tx (restricted)",
+      "category": "Soroban Testnet",
+      "txHash": "3a3036e8f24596b86c2c35db9c76435290e5be61ec3eaf0b39ef59d1035ef8f9",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/3a3036e8f24596b86c2c35db9c76435290e5be61ec3eaf0b39ef59d1035ef8f9",
+      "status": "SUCCESS",
+      "ledger": 6473363,
+      "passed": true,
+      "detail": "SUCCESS · ledger 6473363 · 3a3036e8f245…"
+    },
+    {
+      "label": "Demo register_watched_contract Tx",
+      "category": "Soroban Testnet",
+      "txHash": "04ab6747fef04d21c7cca2b8a609a5a08c46d45a811ab2b2233b68e6aec733d5",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/04ab6747fef04d21c7cca2b8a609a5a08c46d45a811ab2b2233b68e6aec733d5",
+      "status": "SUCCESS",
+      "ledger": 6473373,
+      "passed": true,
+      "detail": "SUCCESS · ledger 6473373 · 04ab6747fef0…"
+    },
+    {
+      "label": "Demo Live v1->v2 Upgrade Tx",
+      "category": "Soroban Testnet",
+      "txHash": "2a84800d0fcbe22ba3fb74c2d505b3c0044ced220b5cd8c5f3520d2c6a279452",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/2a84800d0fcbe22ba3fb74c2d505b3c0044ced220b5cd8c5f3520d2c6a279452",
+      "status": "SUCCESS",
+      "ledger": 6473375,
+      "passed": true,
+      "detail": "SUCCESS · ledger 6473375 · 2a84800d0fcb…"
+    },
+    {
+      "label": "Registry record_contract_upgrade Tx",
+      "category": "Soroban Testnet",
+      "txHash": "c5814efe93949c3744c864caeb43886077ae4972f6c9f4d307b3daf2ce2e0e1c",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/c5814efe93949c3744c864caeb43886077ae4972f6c9f4d307b3daf2ce2e0e1c",
+      "status": "SUCCESS",
+      "ledger": 6473376,
+      "passed": true,
+      "detail": "SUCCESS · ledger 6473376 · c5814efe9394…"
     },
     {
       "label": "Attestation #1 (hz_main)",
-      "txHash": "8045ec602da45807282bc9ddd85827c7a4de2a78564b3ee9e32b892f973fee1c",
-      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/8045ec602da45807282bc9ddd85827c7a4de2a78564b3ee9e32b892f973fee1c",
+      "category": "Soroban Testnet",
+      "txHash": "9d712acbc367bd7825bcafc75c5123890866a05886c959c00e41697562e0ac77",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/9d712acbc367bd7825bcafc75c5123890866a05886c959c00e41697562e0ac77",
       "status": "SUCCESS",
-      "ledger": 6411996,
-      "passed": true
+      "ledger": 6473364,
+      "passed": true,
+      "detail": "SUCCESS · ledger 6473364 · 9d712acbc367…"
     },
     {
       "label": "Attestation #2 (hz_test)",
-      "txHash": "c2a0f71ef97e838cd698c0bfa4e835b8efb36a28d57fbbe0f8c0b6b4c6e04fc8",
-      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/c2a0f71ef97e838cd698c0bfa4e835b8efb36a28d57fbbe0f8c0b6b4c6e04fc8",
+      "category": "Soroban Testnet",
+      "txHash": "1d67f534e8d306b60653f968daf9b9d746ff81f5936bfad4f467bb39a6520830",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/1d67f534e8d306b60653f968daf9b9d746ff81f5936bfad4f467bb39a6520830",
       "status": "SUCCESS",
-      "ledger": 6411997,
-      "passed": true
+      "ledger": 6473365,
+      "passed": true,
+      "detail": "SUCCESS · ledger 6473365 · 1d67f534e8d3…"
     },
     {
       "label": "Attestation #3 (rpc_test)",
-      "txHash": "291ed11a50171c164c9fd72510ea0baad22331385554fc8a3f2454f21c751a02",
-      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/291ed11a50171c164c9fd72510ea0baad22331385554fc8a3f2454f21c751a02",
+      "category": "Soroban Testnet",
+      "txHash": "f9906433074ef7ade2aae8827a439d8a53d8b847334c0824cc6f3f166abd858a",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/f9906433074ef7ade2aae8827a439d8a53d8b847334c0824cc6f3f166abd858a",
       "status": "SUCCESS",
-      "ledger": 6411998,
-      "passed": true
+      "ledger": 6473366,
+      "passed": true,
+      "detail": "SUCCESS · ledger 6473366 · f9906433074e…"
     },
     {
       "label": "Attestation #4 (rpc_main)",
-      "txHash": "0828558fd3c5b4112ccfa01e37f6107f26fef9f6c3c2b0b029c138ddeb2124b2",
-      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/0828558fd3c5b4112ccfa01e37f6107f26fef9f6c3c2b0b029c138ddeb2124b2",
+      "category": "Soroban Testnet",
+      "txHash": "e58d3125ed0e335cac12214aeebda2f024ff8954ac1430f13296079ff996817c",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/e58d3125ed0e335cac12214aeebda2f024ff8954ac1430f13296079ff996817c",
       "status": "SUCCESS",
-      "ledger": 6411999,
-      "passed": true
+      "ledger": 6473367,
+      "passed": true,
+      "detail": "SUCCESS · ledger 6473367 · e58d3125ed0e…"
     },
     {
       "label": "Attestation #5 (rpc_lght)",
-      "txHash": "fca2ebe58ea2579a82a57db29f6a445f597b088073dca77325615d04e3500feb",
-      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/fca2ebe58ea2579a82a57db29f6a445f597b088073dca77325615d04e3500feb",
+      "category": "Soroban Testnet",
+      "txHash": "191b0bc00f963cf59503a6a15edfa6d0fb04de7ac860ccff2970a918bc6cd7b4",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/191b0bc00f963cf59503a6a15edfa6d0fb04de7ac860ccff2970a918bc6cd7b4",
       "status": "SUCCESS",
-      "ledger": 6412000,
-      "passed": true
+      "ledger": 6473368,
+      "passed": true,
+      "detail": "SUCCESS · ledger 6473368 · 191b0bc00f96…"
     },
     {
       "label": "Attestation #6 (rpc_ankr)",
-      "txHash": "7ab4bbaef39d904d0ad6f5e844a1fc75b7d50ce52fd20df1bcc556a1096db861",
-      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/7ab4bbaef39d904d0ad6f5e844a1fc75b7d50ce52fd20df1bcc556a1096db861",
+      "category": "Soroban Testnet",
+      "txHash": "3aa28e02957f9de052b16eeba1a2e3ce736d15350d7350bf76dde21c49b9bb30",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/3aa28e02957f9de052b16eeba1a2e3ce736d15350d7350bf76dde21c49b9bb30",
       "status": "SUCCESS",
-      "ledger": 6412001,
-      "passed": true
+      "ledger": 6473369,
+      "passed": true,
+      "detail": "SUCCESS · ledger 6473369 · 3aa28e02957f…"
     },
     {
       "label": "v1 manageData Proof Tx",
+      "category": "Horizon Testnet",
       "txHash": "08eba2372e7d9bf85bb25f56b1c0d4050ce18a6d532ac39ce8f341a68deb20f4",
       "explorerUrl": "https://stellar.expert/explorer/testnet/tx/08eba2372e7d9bf85bb25f56b1c0d4050ce18a6d532ac39ce8f341a68deb20f4",
       "status": "SUCCESS",
       "ledger": 6394803,
-      "passed": true
+      "passed": true,
+      "detail": "SUCCESS · ledger 6394803 · 08eba2372e7d…"
+    }
+  ],
+  "watchedWasmContracts": [
+    {
+      "label": "UpgradeDemo Canary (Live v1 -> v2 Testnet Upgrade)",
+      "contractId": "CBXHD6RYIEBJOXAQJNT4A24TX3BM5HK25JJLHWE6DXBVB6ODBHEGWLCN",
+      "network": "testnet",
+      "executableType": "WASM",
+      "status": "UPGRADED",
+      "liveWasmHash": "fbb7432f31f14a980b9bf7f5801dca8182bed19d1fd8d25d234cf0508ac95909",
+      "passed": true,
+      "detail": "UPGRADED · fbb7432f31f14a… · ledger 6473486"
+    },
+    {
+      "label": "ReadinessRegistry v2.0.0 (SEP-55 Verified)",
+      "contractId": "CAKX2H6LIJJIPKUKF5WG2GI37TDC4HOMVBQJK5IPUFG32HK7RYTMLIB3",
+      "network": "testnet",
+      "executableType": "WASM",
+      "status": "UNCHANGED",
+      "liveWasmHash": "1daed164d36ca6f7e173f34b1e2ef80a9fd9e5277fe05497789edf4ad1c80cd1",
+      "passed": true,
+      "detail": "UNCHANGED · 1daed164d36ca6… · ledger 6473486"
+    },
+    {
+      "label": "Soroswap Factory (Mainnet AMM)",
+      "contractId": "CA4HEQTL2WPEUYKYKCDOHCDNIV4QHNJ7EL4J4NQ6VADP7SYHVRYZ7AW2",
+      "network": "mainnet",
+      "executableType": "WASM",
+      "status": "UNCHANGED",
+      "liveWasmHash": "5db738b05d9148128a240b0e2c1cb935c2805192bf98a579421aacda364c8dae",
+      "passed": true,
+      "detail": "UNCHANGED · 5db738b05d9148… · ledger 66219923"
+    },
+    {
+      "label": "Soroswap Router (Mainnet AMM)",
+      "contractId": "CAG5LRYQ5JVEUI5TEID72EYOVX44TTUJT5BQR2J6J77FH65PCCFAJDDH",
+      "network": "mainnet",
+      "executableType": "WASM",
+      "status": "UNCHANGED",
+      "liveWasmHash": "4c3db3ebd2d6a2ab23de1f622eaabb39501539b4611b68622ec4e47f76c4ba07",
+      "passed": true,
+      "detail": "UNCHANGED · 4c3db3ebd2d6a2… · ledger 66219923"
+    },
+    {
+      "label": "Blend Backstop v2 (Mainnet Lending)",
+      "contractId": "CAQQR5SWBXKIGZKPBZDH3KM5GQ5GUTPKB7JAFCINLZBC5WXPJKRG3IM7",
+      "network": "mainnet",
+      "executableType": "WASM",
+      "status": "UNCHANGED",
+      "liveWasmHash": "c1f4502a757e25c611f5a159bc1ab0eef64085adac6c68123dca66e87faffbc2",
+      "passed": true,
+      "detail": "UNCHANGED · c1f4502a757e25… · ledger 66219923"
+    },
+    {
+      "label": "Aquarius AMM Router (Mainnet Liquidity)",
+      "contractId": "CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK",
+      "network": "mainnet",
+      "executableType": "WASM",
+      "status": "UNCHANGED",
+      "liveWasmHash": "b369fb31aea78d4bae7678405b1b46fe6349ea1b9997cf643fb23ffe72865442",
+      "passed": true,
+      "detail": "UNCHANGED · b369fb31aea78d… · ledger 66219923"
+    },
+    {
+      "label": "Reflector Price Oracle (Mainnet)",
+      "contractId": "CALI2BYU2JE6WVRUFYTS6MSBNEHGJ35P4AVCZYF3B6QOE3QKOB2PLE6M",
+      "network": "mainnet",
+      "executableType": "WASM",
+      "status": "UNCHANGED",
+      "liveWasmHash": "25fc306065cbb9b05461db78ec259802cb916053ba5b3ab911b0a72dd1a81439",
+      "passed": true,
+      "detail": "UNCHANGED · 25fc306065cbb9… · ledger 66219923"
     }
   ],
   "endpointChecks": [
@@ -91,66 +236,66 @@
       "network": "Mainnet",
       "url": "https://horizon.stellar.org",
       "endpointType": "horizon",
-      "status": "healthy",
+      "status": "READY",
       "protocolVersion": 30,
-      "latestLedger": 66203930,
+      "latestLedger": 66219922,
       "passed": true,
-      "detail": "P30 · ledger 66203930 · 30.0.1"
+      "detail": "Protocol 30 · ledger 66219922"
     },
     {
       "name": "Stellar Testnet Horizon",
       "network": "Testnet",
       "url": "https://horizon-testnet.stellar.org",
       "endpointType": "horizon",
-      "status": "healthy",
+      "status": "READY",
       "protocolVersion": 30,
-      "latestLedger": 6457491,
+      "latestLedger": 6473486,
       "passed": true,
-      "detail": "P30 · ledger 6457491 · 30.0.0"
+      "detail": "Protocol 30 · ledger 6473486"
     },
     {
       "name": "Stellar Testnet Soroban RPC",
       "network": "Testnet",
       "url": "https://soroban-testnet.stellar.org",
       "endpointType": "rpc",
-      "status": "healthy",
+      "status": "READY",
       "protocolVersion": 30,
-      "latestLedger": 6457491,
+      "latestLedger": 6473486,
       "passed": true,
-      "detail": "P30 · ledger 6457491 · window 120960"
+      "detail": "healthy · Protocol 30 · ledger 6473486"
     },
     {
       "name": "Stellar Mainnet Soroban RPC (Public)",
       "network": "Mainnet",
       "url": "https://mainnet.sorobanrpc.com",
       "endpointType": "rpc",
-      "status": "healthy",
+      "status": "READY",
       "protocolVersion": 30,
-      "latestLedger": 66203930,
+      "latestLedger": 66219923,
       "passed": true,
-      "detail": "P30 · ledger 66203930 · window 120960"
+      "detail": "healthy · Protocol 30 · ledger 66219923"
     },
     {
       "name": "Stellar Mainnet Soroban RPC (Lightsail)",
       "network": "Mainnet",
       "url": "https://rpc.lightsail.network",
       "endpointType": "rpc",
-      "status": "healthy",
+      "status": "READY",
       "protocolVersion": 30,
-      "latestLedger": 66203930,
+      "latestLedger": 66219923,
       "passed": true,
-      "detail": "P30 · ledger 66203930 · window 120960"
+      "detail": "healthy · Protocol 30 · ledger 66219923"
     },
     {
       "name": "Stellar Mainnet Soroban RPC (Ankr)",
       "network": "Mainnet",
       "url": "https://rpc.ankr.com/stellar_soroban",
       "endpointType": "rpc",
-      "status": "healthy",
+      "status": "READY",
       "protocolVersion": 30,
-      "latestLedger": 66203930,
+      "latestLedger": 66219923,
       "passed": true,
-      "detail": "P30 · ledger 66203930 · window 120960"
+      "detail": "healthy · Protocol 30 · ledger 66219923"
     }
   ]
 }

@@ -1,0 +1,29 @@
+[package]
+name = "upgrade-demo"
+version = "1.0.0"
+edition = "2021"
+description = "Minimal upgradeable Soroban contract (v1 -> v2) used to prove live WASM hash transition detection on Stellar Testnet."
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib"]
+
+[features]
+default = []
+v2 = []
+
+[dependencies]
+soroban-sdk = "30.1.0"
+
+[dev-dependencies]
+soroban-sdk = { version = "30.1.0", features = ["testutils"] }
+
+[profile.release]
+opt-level = "z"
+overflow-checks = true
+debug = 0
+strip = "symbols"
+debug-assertions = false
+panic = "abort"
+codegen-units = 1
+lto = true

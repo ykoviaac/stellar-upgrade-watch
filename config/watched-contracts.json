@@ -1,0 +1,75 @@
+{
+  "version": "3.0.0",
+  "description": "Live upgradeable Soroban WASM contracts on Stellar Mainnet and Testnet monitored via Soroban RPC getLedgerEntries and getEvents (zero non-upgradeable built-in SACs).",
+  "rpcEndpoints": {
+    "testnet": "https://soroban-testnet.stellar.org",
+    "mainnet": "https://mainnet.sorobanrpc.com"
+  },
+  "contracts": [
+    {
+      "contractId": "CBXHD6RYIEBJOXAQJNT4A24TX3BM5HK25JJLHWE6DXBVB6ODBHEGWLCN",
+      "label": "UpgradeDemo Canary (Live v1 -> v2 Testnet Upgrade)",
+      "network": "testnet",
+      "category": "Verified Live Upgrade Proof",
+      "baselineWasmHash": "2a4601ca97afc9ebab78673e14f2e38b80504037f411f3022b154282b20f327d",
+      "baselineLedger": 6473371,
+      "upgradeTxHash": "2a84800d0fcbe22ba3fb74c2d505b3c0044ced220b5cd8c5f3520d2c6a279452",
+      "recordUpgradeTxHash": "c5814efe93949c3744c864caeb43886077ae4972f6c9f4d307b3daf2ce2e0e1c",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/contract/CBXHD6RYIEBJOXAQJNT4A24TX3BM5HK25JJLHWE6DXBVB6ODBHEGWLCN"
+    },
+    {
+      "contractId": "CAKX2H6LIJJIPKUKF5WG2GI37TDC4HOMVBQJK5IPUFG32HK7RYTMLIB3",
+      "label": "ReadinessRegistry v2.0.0 (SEP-55 Verified)",
+      "network": "testnet",
+      "category": "Infrastructure Registry",
+      "baselineWasmHash": "1daed164d36ca6f7e173f34b1e2ef80a9fd9e5277fe05497789edf4ad1c80cd1",
+      "baselineLedger": 6473362,
+      "explorerUrl": "https://stellar.expert/explorer/testnet/contract/CAKX2H6LIJJIPKUKF5WG2GI37TDC4HOMVBQJK5IPUFG32HK7RYTMLIB3"
+    },
+    {
+      "contractId": "CA4HEQTL2WPEUYKYKCDOHCDNIV4QHNJ7EL4J4NQ6VADP7SYHVRYZ7AW2",
+      "label": "Soroswap Factory (Mainnet AMM)",
+      "network": "mainnet",
+      "category": "Mainnet DeFi DEX",
+      "baselineWasmHash": "5db738b05d9148128a240b0e2c1cb935c2805192bf98a579421aacda364c8dae",
+      "baselineLedger": 66151484,
+      "explorerUrl": "https://stellar.expert/explorer/public/contract/CA4HEQTL2WPEUYKYKCDOHCDNIV4QHNJ7EL4J4NQ6VADP7SYHVRYZ7AW2"
+    },
+    {
+      "contractId": "CAG5LRYQ5JVEUI5TEID72EYOVX44TTUJT5BQR2J6J77FH65PCCFAJDDH",
+      "label": "Soroswap Router (Mainnet AMM)",
+      "network": "mainnet",
+      "category": "Mainnet DeFi DEX",
+      "baselineWasmHash": "4c3db3ebd2d6a2ab23de1f622eaabb39501539b4611b68622ec4e47f76c4ba07",
+      "baselineLedger": 50746276,
+      "explorerUrl": "https://stellar.expert/explorer/public/contract/CAG5LRYQ5JVEUI5TEID72EYOVX44TTUJT5BQR2J6J77FH65PCCFAJDDH"
+    },
+    {
+      "contractId": "CAQQR5SWBXKIGZKPBZDH3KM5GQ5GUTPKB7JAFCINLZBC5WXPJKRG3IM7",
+      "label": "Blend Backstop v2 (Mainnet Lending)",
+      "network": "mainnet",
+      "category": "Mainnet DeFi Lending",
+      "baselineWasmHash": "c1f4502a757e25c611f5a159bc1ab0eef64085adac6c68123dca66e87faffbc2",
+      "baselineLedger": 56615429,
+      "explorerUrl": "https://stellar.expert/explorer/public/contract/CAQQR5SWBXKIGZKPBZDH3KM5GQ5GUTPKB7JAFCINLZBC5WXPJKRG3IM7"
+    },
+    {
+      "contractId": "CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK",
+      "label": "Aquarius AMM Router (Mainnet Liquidity)",
+      "network": "mainnet",
+      "category": "Mainnet DeFi AMM",
+      "baselineWasmHash": "b369fb31aea78d4bae7678405b1b46fe6349ea1b9997cf643fb23ffe72865442",
+      "baselineLedger": 65942664,
+      "explorerUrl": "https://stellar.expert/explorer/public/contract/CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK"
+    },
+    {
+      "contractId": "CALI2BYU2JE6WVRUFYTS6MSBNEHGJ35P4AVCZYF3B6QOE3QKOB2PLE6M",
+      "label": "Reflector Price Oracle (Mainnet)",
+      "network": "mainnet",
+      "category": "Mainnet Oracle",
+      "baselineWasmHash": "25fc306065cbb9b05461db78ec259802cb916053ba5b3ab911b0a72dd1a81439",
+      "baselineLedger": 66219689,
+      "explorerUrl": "https://stellar.expert/explorer/public/contract/CALI2BYU2JE6WVRUFYTS6MSBNEHGJ35P4AVCZYF3B6QOE3QKOB2PLE6M"
+    }
+  ]
+}

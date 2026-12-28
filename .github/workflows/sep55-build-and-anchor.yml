@@ -1,0 +1,85 @@
+name: SEP-55 Reproducible Build, Tests & Scheduled Testnet Anchor
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    # Run fresh readiness attestations every 6 hours once enabled on main
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+  attestations: write
+
+jobs:
+  test-and-security:
+    name: JS Tests, Rust Tests & Secret Hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint:syntax
+      - run: npm test
+      - name: Check for accidental Stellar secret keys or live addresses
+        run: |
+          if grep -rnE 'S[A-Z2-7]{55}' public/ worker/ scripts/ config/ contracts/ .github/ 2>/dev/null; then
+            echo "ERROR: Possible Stellar secret key detected!"
+            exit 1
+          fi
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32v1-none
+      - name: Run Soroban Rust contract tests
+        working-directory: contracts/readiness-registry
+        run: cargo test
+
+  reproducible-wasm-attestation:
+    name: SEP-55 Reproducible WASM Build & Provenance
+    needs: test-and-security
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32v1-none
+      - name: Build deterministic Soroban WASM
+        run: bash scripts/build-reproducible.sh
+      - name: Upload WASM & SEP-55 manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: readiness-registry-sep55-wasm
+          path: |
+            contracts/readiness-registry/target/wasm32v1-none/release/readiness_registry.wasm
+            contracts/readiness-registry/build-manifest.json
+      - name: Generate GitHub Build Provenance Attestation
+        if: github.event_name != 'pull_request'
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: contracts/readiness-registry/target/wasm32v1-none/release/readiness_registry.wasm
+
+  scheduled-testnet-anchor:
+    name: Scheduled Live Testnet Readiness Verification
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Verify live Testnet & Mainnet infrastructure + anchored registry
+        run: node scripts/verify-onchain.mjs --out run.json
+      - name: Anchor fresh Testnet readiness digest (when secret configured)
+        if: ${{ secrets.STELLAR_ATTESTER_SECRET != '' }}
+        env:
+          STELLAR_ATTESTER_SECRET: ${{ secrets.STELLAR_ATTESTER_SECRET }}
+        run: npm run testnet:proof
