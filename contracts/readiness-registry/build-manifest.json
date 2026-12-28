@@ -1,0 +1,16 @@
+{
+  "spec": "SEP-55",
+  "crate": "readiness-registry",
+  "version": "2.0.0",
+  "target": "wasm32v1-none",
+  "profile": "release",
+  "deterministicVerified": true,
+  "wasmPath": "contracts/readiness-registry/target/wasm32v1-none/release/readiness_registry.wasm",
+  "wasmSha256": "1daed164d36ca6f7e173f34b1e2ef80a9fd9e5277fe05497789edf4ad1c80cd1",
+  "wasmBytes": 20251,
+  "sourceDateEpoch": 1798320467,
+  "gitCommit": "38c2283490c6a27d4dc9a15f98d5b8b560f3c4cb",
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+  "buildCommand": "bash scripts/build-reproducible.sh"
+}

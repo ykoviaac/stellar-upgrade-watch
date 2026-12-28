@@ -9,7 +9,7 @@
 [functions]
   node_bundler = "esbuild"
   # Bundle the shared plans and Soroban registry configs imported by the Worker
-  included_files = ["config/plans.json", "config/registry.json"]
+  included_files = ["config/plans.json", "config/registry.json", "config/watched-contracts.json", "contracts/readiness-registry/build-manifest.json", "evidence/v3-onchain-proof.json"]
 
 [[redirects]]
   from = "/api/*"

@@ -1,0 +1,48 @@
+name: Daily Live Mainnet & Testnet Proof
+
+on:
+  schedule:
+    - cron: "0 12 * * *"
+  workflow_dispatch:
+
+jobs:
+  daily-live-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+      - name: Install dependencies
+        run: npm ci
+      - name: Syntax, unit & smoke checks
+        run: |
+          npm run lint:syntax
+          npm test
+          npm run smoke
+      - name: Independent live on-chain, SEP-55 & Mainnet WASM verification (with RPC retry)
+        run: |
+          for attempt in 1 2 3; do
+            if npm run verify:onchain -- --out=daily-run.json; then
+              exit 0
+            fi
+            echo "Transient RPC failure on attempt $attempt/3; retrying in 5s..."
+            sleep 5
+          done
+          exit 1
+      - name: Run Protocol 30 Readiness CI Gate against live Stellar Mainnet Horizon (with retry)
+        run: |
+          for attempt in 1 2 3; do
+            if node scripts/readiness-gate.mjs --url https://horizon.stellar.org --type horizon --min-score 80; then
+              exit 0
+            fi
+            echo "Transient Horizon failure on attempt $attempt/3; retrying in 5s..."
+            sleep 5
+          done
+          exit 1
+      - name: Upload daily proof artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-live-proof-run
+          path: daily-run.json

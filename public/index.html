@@ -16,9 +16,11 @@
         <span class="pill pill-accent">Target: Protocol 30</span>
       </div>
       <nav class="nav">
+        <a href="#judge-walkthrough">Judge Walkthrough</a>
         <a href="#checker">Instant Check</a>
+        <a href="#scorecard">Scorecard</a>
+        <a href="#upgrades">WASM Upgrades</a>
         <a href="#releases">Releases</a>
-        <a href="#canary">Canary Alerts</a>
         <a href="#pricing">Pricing &amp; x402</a>
       </nav>
     </div>
@@ -30,8 +32,47 @@
       <h1>Never get blindsided by a Stellar protocol upgrade or a 7-day RPC retention gap.</h1>
       <p class="hero-sub">
         Paste any Stellar RPC, Horizon, or Soroban indexer URL for an instant Protocol 30 readiness audit,
-        ledger-lag check, 7-day event-retention verification (120,960 ledgers), and XDR compatibility matrix.
+        ledger-lag check, 7-day event-retention verification (120,960 ledgers), live Soroban WASM-hash upgrade detection,
+        and XDR compatibility matrix.
       </p>
+      <div class="judge-cta-bar">
+        <button type="button" class="btn btn-primary" id="btn-judge-walkthrough">Run 1-Click Judge Walkthrough (No Wallet Needed)</button>
+        <a class="btn btn-ghost" href="#upgrades">Inspect Soroban WASM Hashes</a>
+        <a class="btn btn-ghost" href="https://stellar.expert/explorer/testnet/contract/CAKX2H6LIJJIPKUKF5WG2GI37TDC4HOMVBQJK5IPUFG32HK7RYTMLIB3" target="_blank" rel="noopener">Verify On-Chain Registry</a>
+      </div>
+    </section>
+
+    <!-- 0. ONE-CLICK NO-WALLET JUDGE WALKTHROUGH -->
+    <section id="judge-walkthrough" class="card judge-card">
+      <div class="card-header">
+        <div>
+          <h2>One-Click Judge Walkthrough <span class="pill pill-accent">No Wallet Needed</span></h2>
+          <p class="muted">
+            Executes live parallel checks across <code>/api/scorecard</code>, <code>/api/upgrades</code>, and <code>/api/registry</code>
+            to verify Protocol 30 readiness, Soroban contract WASM hashes, and historical on-chain attestations in one click.
+          </p>
+        </div>
+        <button type="button" class="btn btn-primary" id="btn-judge-run-card">Run Live Walkthrough</button>
+      </div>
+      <div id="judge-status" class="muted">Click <strong>Run Live Walkthrough</strong> to verify all 4 live proof tracks without connecting a wallet.</div>
+      <div id="judge-results" class="walkthrough-grid hidden">
+        <div class="walkthrough-step">
+          <div class="step-head"><span class="step-num">1</span><h3>Live Protocol 30 Scorecard</h3></div>
+          <div id="judge-step-scorecard" class="step-body">Pending…</div>
+        </div>
+        <div class="walkthrough-step">
+          <div class="step-head"><span class="step-num">2</span><h3>Soroban WASM-Hash Upgrade Feed</h3></div>
+          <div id="judge-step-upgrades" class="step-body">Pending…</div>
+        </div>
+        <div class="walkthrough-step">
+          <div class="step-head"><span class="step-num">3</span><h3>Historical Attestation Timeline</h3></div>
+          <div id="judge-step-timeline" class="step-body">Pending…</div>
+        </div>
+        <div class="walkthrough-step">
+          <div class="step-head"><span class="step-num">4</span><h3>Direct Verifiable Links &amp; SEP-55</h3></div>
+          <div id="judge-step-links" class="step-body">Pending…</div>
+        </div>
+      </div>
     </section>
 
     <!-- 1. INSTANT /check PANEL -->
@@ -153,20 +194,20 @@
             <h3>Verified Soroban Testnet Readiness Registry</h3>
             <p class="muted">Readiness attestations are cryptographically anchored via our Rust Soroban contract (<code>contracts/readiness-registry/</code>).</p>
           </div>
-          <a class="btn btn-ghost" href="https://stellar.expert/explorer/testnet/contract/CCEHCBP7AMDHTZ47UALULNEFU46SL2GUUXQYSJVCMURTVI7GQLNOUNLX" target="_blank" rel="noopener noreferrer">View Contract on Stellar Expert ↗</a>
+          <a class="btn btn-ghost" href="https://stellar.expert/explorer/testnet/contract/CAKX2H6LIJJIPKUKF5WG2GI37TDC4HOMVBQJK5IPUFG32HK7RYTMLIB3" target="_blank" rel="noopener noreferrer">View Contract on Stellar Expert ↗</a>
         </div>
         <div class="registry-grid">
           <div class="meta-item">
             <span class="meta-label">Soroban Contract ID (Testnet)</span>
-            <code class="mono-sm">CCEHCBP7AMDHTZ47UALULNEFU46SL2GUUXQYSJVCMURTVI7GQLNOUNLX</code>
+            <code class="mono-sm">CAKX2H6LIJJIPKUKF5WG2GI37TDC4HOMVBQJK5IPUFG32HK7RYTMLIB3</code>
           </div>
           <div class="meta-item">
             <span class="meta-label">Deploy Transaction</span>
-            <a href="https://stellar.expert/explorer/testnet/tx/2960fd2bc57e10dc6d1acb69b0e74c48780ea83319d50f8326d2d9aa8db1234f" target="_blank" rel="noopener noreferrer"><code>2960fd2b…8db1234f</code> ↗</a>
+            <a href="https://stellar.expert/explorer/testnet/tx/c78794dfc47e24d195293fd6fbf34e5f6b0f259cb65363927be84fcf2f7b68c6" target="_blank" rel="noopener noreferrer"><code>c78794df…2f7b68c6</code> ↗</a>
           </div>
           <div class="meta-item">
             <span class="meta-label">Anchored Attestations</span>
-            <strong>6 live Mainnet + Testnet checks</strong>
+            <strong>6 fresh Protocol 30 checks + 1 live v1→v2 upgrade</strong>
           </div>
           <div class="meta-item">
             <span class="meta-label">Independent Judge Verifier</span>
@@ -177,6 +218,61 @@
     </section>
 
     <!-- GitHub Action CI Readiness Gate -->
+    <!-- 2B. WATCHED-CONTRACT SOROBAN WASM UPGRADE WATCHER -->
+    <section id="upgrades" class="card">
+      <div class="card-header">
+        <div>
+          <h2>Watched-Contract Soroban WASM Upgrade Watcher</h2>
+          <p class="muted">
+            Inspects live Soroban contract instance executables via <code>getLedgerEntries</code> XDR decoding &amp; <code>getEvents</code>,
+            detecting executable WASM SHA-256 hash transitions across Testnet and Mainnet.
+          </p>
+        </div>
+        <button type="button" class="btn btn-ghost" id="btn-refresh-upgrades">Refresh WASM Feed</button>
+      </div>
+
+      <form id="upgrade-form" class="upgrade-form">
+        <div class="field">
+          <label for="upgrade-contract-id">Inspect Any Soroban Contract ID (<code>C...</code>)</label>
+          <input id="upgrade-contract-id" type="text" placeholder="CAKX2H6LIJJIPKUKF5WG2GI37TDC4HOMVBQJK5IPUFG32HK7RYTMLIB3" />
+        </div>
+        <div class="field field-sm">
+          <label for="upgrade-network">Network</label>
+          <select id="upgrade-network">
+            <option value="testnet">Testnet</option>
+            <option value="mainnet">Mainnet</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="upgrade-baseline">Optional Pinned Baseline WASM SHA-256 (64-char hex)</label>
+          <input id="upgrade-baseline" type="text" placeholder="1daed164d36ca6f7e173f34b1e2ef80a9fd9e5277fe05497789edf4ad1c80cd1" />
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="btn-inspect-contract">Inspect Live WASM Hash</button>
+          <span id="upgrades-status" class="muted"></span>
+        </div>
+      </form>
+
+      <div id="upgrades-summary" class="summary-strip"></div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Contract</th>
+              <th>Network</th>
+              <th>Status</th>
+              <th>Executable / Live WASM SHA-256</th>
+              <th>Latest / Modified Ledger</th>
+              <th>Explorer</th>
+            </tr>
+          </thead>
+          <tbody id="upgrades-tbody">
+            <tr><td colspan="6" class="muted">Loading live Soroban WASM upgrade feed…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
     <section id="ci-gate" class="card">
       <div class="section-head">
         <div>
