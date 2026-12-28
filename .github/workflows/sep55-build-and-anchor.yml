@@ -79,7 +79,11 @@ jobs:
       - name: Verify live Testnet & Mainnet infrastructure + anchored registry
         run: node scripts/verify-onchain.mjs --out run.json
       - name: Anchor fresh Testnet readiness digest (when secret configured)
-        if: ${{ secrets.STELLAR_ATTESTER_SECRET != '' }}
         env:
           STELLAR_ATTESTER_SECRET: ${{ secrets.STELLAR_ATTESTER_SECRET }}
-        run: npm run testnet:proof
+        run: |
+          if [ -n "$STELLAR_ATTESTER_SECRET" ]; then
+            npm run testnet:proof
+          else
+            echo "STELLAR_ATTESTER_SECRET is not configured; skipping Testnet anchor."
+          fi
