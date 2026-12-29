@@ -34,7 +34,7 @@ jobs:
       - name: Run Protocol 30 Readiness CI Gate against live Stellar Mainnet Horizon (with retry)
         run: |
           for attempt in 1 2 3; do
-            if node scripts/readiness-gate.mjs --url https://horizon.stellar.org --type horizon --min-score 80; then
+            if node scripts/readiness-gate.mjs --urls https://horizon.stellar.org --min-score 80; then
               exit 0
             fi
             echo "Transient Horizon failure on attempt $attempt/3; retrying in 5s..."
