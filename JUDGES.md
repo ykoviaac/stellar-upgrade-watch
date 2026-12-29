@@ -9,7 +9,7 @@ npm ci
 npm run verify:onchain
 ```
 
-This independently queries **Stellar Mainnet** and **Stellar Testnet** (Horizon + Soroban RPC), verifies all **27 live on-chain & infrastructure checks**, confirms the **SEP-55 byte-for-byte WASM SHA-256 match**, checks all **5 live Mainnet upgradeable Soroban WASM contracts**, and writes a fresh machine-readable receipt to `run.json`.
+This independently queries **Stellar Mainnet** and **Stellar Testnet** (Horizon + Soroban RPC), verifies all **32 live on-chain & infrastructure checks**, confirms the **SEP-55 byte-for-byte WASM SHA-256 match**, checks all **5 live Mainnet upgradeable Soroban WASM contracts**, and writes a fresh machine-readable receipt to `run.json`.
 
 ## 2. Full Test Suite (161 Tests: 107 JS + 54 Rust)
 
@@ -32,6 +32,16 @@ npm test
 | **In-Place WASM Upgrade Tx (v1 → v2)** | [`2a84800d0fcbe22b…`](https://stellar.expert/explorer/testnet/tx/2a84800d0fcbe22ba3fb74c2d505b3c0044ced220b5cd8c5f3520d2c6a279452) (`2a4601ca…` → `fbb7432f…`, Ledger `6473375`) |
 | **On-Chain Upgrade Attestation Tx** | [`c5814efe93949c37…`](https://stellar.expert/explorer/testnet/tx/c5814efe93949c3744c864caeb43886077ae4972f6c9f4d307b3daf2ce2e0e1c) (permanently recorded in `ReadinessRegistry`, Ledger `6473376`) |
 | **Full Proof Bundle** | `evidence/v3-onchain-proof.json` & `run.json` |
+
+## Live on Stellar Mainnet
+
+`ReadinessRegistry` is live on Stellar Mainnet with the same SEP-55 WASM (`1daed164d36ca6f7e173f34b1e2ef80a9fd9e5277fe05497789edf4ad1c80cd1`, `20,251` bytes), restricted mode, and 1 real Protocol 30 attestation.
+
+| Artifact | Value / Link |
+|---|---|
+| **Mainnet `ReadinessRegistry` Contract** | [`CDPQPQJ7X5TUNTSLE5FJF3PJNDLBYJ3T2YRD3WIB4BTF3J2YHGJC2HLJ`](https://stellar.expert/explorer/public/contract/CDPQPQJ7X5TUNTSLE5FJF3PJNDLBYJ3T2YRD3WIB4BTF3J2YHGJC2HLJ) |
+| **Mainnet Protocol 30 Attestation Tx** | [`b043857446469cc9…`](https://stellar.expert/explorer/public/tx/b043857446469cc98d478a99e9c7116a2d4f3ff7a2fdfbcbe2c510914bfe4528) (Ledger `66252066`) |
+| **Mainnet Proof Bundle** | `evidence/mainnet-proof.json` |
 
 ## 4. Monitored Live Mainnet Upgradeable Soroban WASM Contracts (Zero SACs)
 

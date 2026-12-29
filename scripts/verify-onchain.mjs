@@ -279,6 +279,89 @@ async function verifyLiveEndpoint(entry) {
   }
 }
 
+
+// Optional Mainnet registry proof (evidence/mainnet-proof.json, written by scripts/mainnet-deploy.mjs --broadcast).
+// When the file is absent, no checks are added and the existing check set is unchanged.
+const MAINNET_PROOF_PATH = path.join(rootDir, "evidence/mainnet-proof.json");
+const MAINNET_RPC_URLS = [
+  "https://mainnet.sorobanrpc.com",
+  "https://rpc.lightsail.network",
+  "https://rpc.ankr.com/stellar_soroban"
+];
+
+function loadMainnetProof() {
+  if (!fs.existsSync(MAINNET_PROOF_PATH)) return null;
+  try {
+    return JSON.parse(fs.readFileSync(MAINNET_PROOF_PATH, "utf8"));
+  } catch (err) {
+    return { __parseError: err.message };
+  }
+}
+
+async function mainnetRpcCall(method, params) {
+  let lastErr;
+  for (const url of MAINNET_RPC_URLS) {
+    try {
+      return await rpcCall(url, method, params);
+    } catch (err) {
+      lastErr = err;
+    }
+  }
+  throw lastErr || new Error("No Mainnet RPC available");
+}
+
+async function verifyMainnetTx(label, txHash) {
+  const explorerUrl = "https://stellar.expert/explorer/public/tx/" + txHash;
+  const base = { kind: "onchain", category: "Soroban Mainnet", label, txHash, explorerUrl };
+  try {
+    if (!/^[0-9a-f]{64}$/.test(String(txHash))) throw new Error("missing or invalid tx hash");
+    const result = await mainnetRpcCall("getTransaction", { hash: txHash });
+    const ok = result?.status === "SUCCESS";
+    const ledger = result?.ledger ?? null;
+    const status = result?.status || "UNKNOWN";
+    return { ...base, passed: ok, status, ledger, detail: ok ? "SUCCESS · ledger " + ledger + " · " + txHash.slice(0, 12) + "…" : "status=" + status };
+  } catch (err) {
+    return { ...base, passed: false, status: "ERROR", ledger: null, detail: err.message };
+  }
+}
+
+async function verifyMainnetRegistryWasm(proof) {
+  const label = "Mainnet Registry WASM == SEP-55 Manifest";
+  try {
+    const inspected = await inspectWatchedContract(
+      { contractId: proof.contractId, label: "ReadinessRegistry (Mainnet)", network: "mainnet", baselineWasmHash: buildManifest.wasmSha256 },
+      { timeoutMs: TIMEOUT_MS, includeEvents: false }
+    );
+    const matched = inspected.executableType === "WASM" && inspected.liveWasmHash === buildManifest.wasmSha256 && proof.wasmSha256 === buildManifest.wasmSha256;
+    return {
+      kind: "sep55",
+      category: "SEP-55 Mainnet",
+      label,
+      passed: matched,
+      detail: matched
+        ? "EXACT MATCH · " + inspected.liveWasmHash.slice(0, 16) + "… (" + buildManifest.wasmBytes + " bytes)"
+        : "MISMATCH live=" + inspected.liveWasmHash + " manifest=" + buildManifest.wasmSha256
+    };
+  } catch (err) {
+    return { kind: "sep55", category: "SEP-55 Mainnet", label, passed: false, detail: err.message };
+  }
+}
+
+function mainnetProofChecks(proof) {
+  if (!proof) return [];
+  if (proof.__parseError) {
+    return [Promise.resolve({ kind: "onchain", category: "Soroban Mainnet", label: "Mainnet proof file readable", passed: false, detail: proof.__parseError })];
+  }
+  const t = proof.transactions || {};
+  return [
+    ...(t.upload?.hash ? [verifyMainnetTx("Mainnet Registry WASM Upload Tx", t.upload.hash)] : []),
+    verifyMainnetTx("Mainnet Registry Deploy Tx", t.deploy?.hash),
+    verifyMainnetTx("Mainnet Registry Init Tx (restricted)", t.init?.hash),
+    verifyMainnetTx("Mainnet Attestation (" + (proof.attestation?.endpointId || "rpc_main") + ")", t.attest?.hash),
+    verifyMainnetRegistryWasm(proof)
+  ];
+}
+
 function buildArtifact(checks) {
   const passedCount = checks.filter((c) => c.passed).length;
   return {
@@ -332,7 +415,8 @@ async function run() {
     ),
     verifyHorizonTx("v1 manageData Proof Tx", registry.legacyManageDataProof.txHash),
     ...(watched.contracts || []).map((c) => verifyWatchedContract(c)),
-    ...(registry.attestations || []).map((a) => verifyLiveEndpoint(a))
+    ...(registry.attestations || []).map((a) => verifyLiveEndpoint(a)),
+    ...mainnetProofChecks(loadMainnetProof())
   ];
 
   const checks = await Promise.all(tasks);

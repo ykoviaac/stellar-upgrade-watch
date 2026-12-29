@@ -4,9 +4,10 @@
 
 - **Live Web App & API:** [https://stellar-upgrade-watch.netlify.app](https://stellar-upgrade-watch.netlify.app)
 - **Soroban Testnet `ReadinessRegistry` v2.0.0:** [`CAKX2H6LIJJIPKUKF5WG2GI37TDC4HOMVBQJK5IPUFG32HK7RYTMLIB3`](https://stellar.expert/explorer/testnet/contract/CAKX2H6LIJJIPKUKF5WG2GI37TDC4HOMVBQJK5IPUFG32HK7RYTMLIB3)
+- **Live on Stellar Mainnet:** [`CDPQPQJ7X5TUNTSLE5FJF3PJNDLBYJ3T2YRD3WIB4BTF3J2YHGJC2HLJ`](https://stellar.expert/explorer/public/contract/CDPQPQJ7X5TUNTSLE5FJF3PJNDLBYJ3T2YRD3WIB4BTF3J2YHGJC2HLJ) · [Protocol 30 attestation tx](https://stellar.expert/explorer/public/tx/b043857446469cc98d478a99e9c7116a2d4f3ff7a2fdfbcbe2c510914bfe4528)
 - **SEP-55 Reproducible WASM SHA-256 (100% byte-for-byte chain match):** `1daed164d36ca6f7e173f34b1e2ef80a9fd9e5277fe05497789edf4ad1c80cd1` (`20,251` bytes)
 - **Live Detected v1 → v2 Upgrade Canary:** [`CBXHD6RYIEBJOXAQJNT4A24TX3BM5HK25JJLHWE6DXBVB6ODBHEGWLCN`](https://stellar.expert/explorer/testnet/contract/CBXHD6RYIEBJOXAQJNT4A24TX3BM5HK25JJLHWE6DXBVB6ODBHEGWLCN) · [Upgrade Tx](https://stellar.expert/explorer/testnet/tx/2a84800d0fcbe22ba3fb74c2d505b3c0044ced220b5cd8c5f3520d2c6a279452) · [On-Chain `record_contract_upgrade` Tx](https://stellar.expert/explorer/testnet/tx/c5814efe93949c3744c864caeb43886077ae4972f6c9f4d307b3daf2ce2e0e1c)
-- **One-Command Judge Verifier:** `npm run verify:onchain` (verifies **27/27** live checks: all on-chain Testnet txs, SEP-55 byte-for-byte WASM match, live v1→v2 upgrade proof, 5 live Mainnet Soroban WASM contracts, and 6 Mainnet & Testnet Protocol 30 endpoints)
+- **One-Command Judge Verifier:** `npm run verify:onchain` (verifies **32/32** live checks: all on-chain Testnet txs, SEP-55 byte-for-byte WASM match, live v1→v2 upgrade proof, 5 live Mainnet Soroban WASM contracts, 6 Mainnet & Testnet Protocol 30 endpoints, and the live Mainnet registry upload/deploy/init/attestation plus SEP-55 WASM match)
 
 ---
 
@@ -14,7 +15,7 @@
 
 | Criterion | Verified Proof | Direct Link / Command |
 | --- | --- | --- |
-| **Working Product (30%)** | Live web app with **One-Click Judge Walkthrough (No Wallet Needed)**, live Protocol 30 scorecard across 6 Mainnet & Testnet endpoints, live WASM watcher monitoring **5 Mainnet DeFi/Oracle contracts** (Soroswap Factory, Soroswap Router, Blend Backstop v2, Aquarius AMM Router, Reflector Oracle) + **real detected v1→v2 Testnet upgrade**, daily scheduled live-proof CI workflow, and 1-command **27/27** verifier. | [Live App](https://stellar-upgrade-watch.netlify.app) · [`evidence/v3-onchain-proof.json`](evidence/v3-onchain-proof.json) · [`run.json`](run.json) · [Daily Live CI](.github/workflows/daily-live-proof.yml) · `npm run verify:onchain` |
+| **Working Product (30%)** | Live web app with **One-Click Judge Walkthrough (No Wallet Needed)**, live Protocol 30 scorecard across 6 Mainnet & Testnet endpoints, live WASM watcher monitoring **5 Mainnet DeFi/Oracle contracts** (Soroswap Factory, Soroswap Router, Blend Backstop v2, Aquarius AMM Router, Reflector Oracle) + **real detected v1→v2 Testnet upgrade**, daily scheduled live-proof CI workflow, and 1-command **32/32** verifier. | [Live App](https://stellar-upgrade-watch.netlify.app) · [`evidence/v3-onchain-proof.json`](evidence/v3-onchain-proof.json) · [`run.json`](run.json) · [Daily Live CI](.github/workflows/daily-live-proof.yml) · `npm run verify:onchain` |
 | **Innovation (25%)** | Soroban `ReadinessRegistry` v2.0.0 with bounded per-endpoint attestation history, strict on-chain validation (score/protocol bounds, monotonic ledger/timestamp, restricted admin/submitter auth), on-chain **Watched-Contract Upgrade Ledger**, live `getLedgerEntries` XDR WASM-hash drift detector, **100% byte-for-byte SEP-55 deterministic WASM match**, and HTTP 402 (x402) Stellar USDC pay-per-check. | [Registry Contract](contracts/readiness-registry/src/lib.rs) · [UpgradeDemo Contract](contracts/upgrade-demo/src/lib.rs) · [Live WASM Watcher](worker/src/upgrades.js) · [SEP-55 Manifest](contracts/readiness-registry/build-manifest.json) · `bash scripts/build-reproducible.sh` |
 | **Market Fit (25%)** | Eliminates silent Stellar Protocol 30+ upgrade breaks, 7-day Soroban RPC event-retention gaps (120,960 ledgers), and unannounced Soroban contract WASM upgrades via a reusable GitHub Action CI gate (`action.yml`) and Stellar-first crypto-paid SaaS plans. | [GitHub Action](action.yml) · `npm run gate` · `GET /api/plans` · `GET /api/x402/check` |
 | **Code Quality (20%)** | **161/161 passing automated tests** (**107 JS** unit/integration tests at **92.87% line coverage** + **54 Rust** Soroban contract tests across `readiness-registry` and `upgrade-demo`), **9/9** Worker smoke checks, zero-secret CI audit, and deterministic SEP-55 build verification. | `npm run test:coverage` · `npm run smoke` · `cd contracts/readiness-registry && cargo test` · `cd contracts/upgrade-demo && cargo test` |
@@ -118,7 +119,7 @@ npm run test:coverage    # Full JS test suite with line/branch coverage
 npm run build            # Production frontend verification
 npm run build:wasm       # SEP-55 deterministic Soroban WASM build & SHA-256 manifest
 npm run smoke            # 9/9 API route smoke tests
-npm run verify:onchain   # 27/27 live Soroban Testnet tx + Mainnet/Testnet verifier
+npm run verify:onchain   # 32/32 live Soroban Testnet tx + Mainnet/Testnet verifier
 npm run gate             # Live CI Readiness Gate against Mainnet Horizon & Soroban RPC
 ```
 

@@ -1,0 +1,93 @@
+{
+  "project": "stellar-upgrade-watch",
+  "network": "Stellar Mainnet (Public)",
+  "networkPassphrase": "Public Global Stellar Network ; September 2015",
+  "rpcUrl": "https://mainnet.sorobanrpc.com",
+  "horizonUrl": "https://horizon.stellar.org",
+  "startedAt": "2026-12-29T13:43:32.057Z",
+  "completedAt": "2026-12-29T13:43:52.309Z",
+  "deployerPublicKey": "GBZ3EK2WMT2JT6GVVZ7NW72WE4JIYH5L3WWUYTCRF3U5XF7WA3FWAD3O",
+  "deployerExplorerUrl": "https://stellar.expert/explorer/public/account/GBZ3EK2WMT2JT6GVVZ7NW72WE4JIYH5L3WWUYTCRF3U5XF7WA3FWAD3O",
+  "contractId": "CDPQPQJ7X5TUNTSLE5FJF3PJNDLBYJ3T2YRD3WIB4BTF3J2YHGJC2HLJ",
+  "contractExplorerUrl": "https://stellar.expert/explorer/public/contract/CDPQPQJ7X5TUNTSLE5FJF3PJNDLBYJ3T2YRD3WIB4BTF3J2YHGJC2HLJ",
+  "wasmPath": "contracts/readiness-registry/target/wasm32v1-none/release/readiness_registry.wasm",
+  "wasmSha256": "1daed164d36ca6f7e173f34b1e2ef80a9fd9e5277fe05497789edf4ad1c80cd1",
+  "wasmBytes": 20251,
+  "transactions": {
+    "upload": {
+      "hash": "2dc6f0fedec9cde5491dd508a4e559dc8f3c57d9b4fce4d7a2ae50fddd4d9088",
+      "ledger": 66252063,
+      "feeCharged": 180410458,
+      "maxFee": 207472366,
+      "explorerUrl": "https://stellar.expert/explorer/public/tx/2dc6f0fedec9cde5491dd508a4e559dc8f3c57d9b4fce4d7a2ae50fddd4d9088",
+      "feeChargedXlm": "18.0410458"
+    },
+    "deploy": {
+      "hash": "cf8aead9301fe2ff48849b22d483e24493cefe65ab9574c99ad969098ed83f6d",
+      "ledger": 66252064,
+      "feeCharged": 178138,
+      "maxFee": 210047,
+      "salt": "3d3f2ef94bce422cc605d6286404642be6578f463a9acdc5ad66cbddb481e7bc",
+      "explorerUrl": "https://stellar.expert/explorer/public/tx/cf8aead9301fe2ff48849b22d483e24493cefe65ab9574c99ad969098ed83f6d",
+      "feeChargedXlm": "0.0178138"
+    },
+    "init": {
+      "hash": "6791584f3a27f2bcceab12395f0b27a7d8c8f5a293e817233fd350043be25dc6",
+      "ledger": 66252065,
+      "feeCharged": 203359,
+      "maxFee": 239063,
+      "args": {
+        "admin": "GBZ3EK2WMT2JT6GVVZ7NW72WE4JIYH5L3WWUYTCRF3U5XF7WA3FWAD3O",
+        "restricted_mode": true
+      },
+      "explorerUrl": "https://stellar.expert/explorer/public/tx/6791584f3a27f2bcceab12395f0b27a7d8c8f5a293e817233fd350043be25dc6",
+      "feeChargedXlm": "0.0203359"
+    },
+    "attest": {
+      "hash": "b043857446469cc98d478a99e9c7116a2d4f3ff7a2fdfbcbe2c510914bfe4528",
+      "ledger": 66252066,
+      "feeCharged": 1509946,
+      "maxFee": 1741084,
+      "explorerUrl": "https://stellar.expert/explorer/public/tx/b043857446469cc98d478a99e9c7116a2d4f3ff7a2fdfbcbe2c510914bfe4528",
+      "feeChargedXlm": "0.1509946"
+    }
+  },
+  "onChainState": {
+    "admin": "GBZ3EK2WMT2JT6GVVZ7NW72WE4JIYH5L3WWUYTCRF3U5XF7WA3FWAD3O",
+    "restrictedMode": true,
+    "attestationCount": "1",
+    "latestAttestation": {
+      "endpoint_id": "rpc_main",
+      "ledger": 66252066,
+      "protocol_version": 30,
+      "report_sha256": "7ece2d9f56f40fb5bed6575d4d66366c21f4a1e2380f1554c063b584f33d03ef",
+      "retention_healthy": true,
+      "score": 100,
+      "submitter": "GBZ3EK2WMT2JT6GVVZ7NW72WE4JIYH5L3WWUYTCRF3U5XF7WA3FWAD3O",
+      "timestamp": "1798551829"
+    }
+  },
+  "attestation": {
+    "endpointId": "rpc_main",
+    "name": "Stellar Mainnet Soroban RPC (Public)",
+    "url": "https://mainnet.sorobanrpc.com",
+    "checkedAt": "2026-12-29T13:43:47.360Z",
+    "protocolVersion": 30,
+    "score": 100,
+    "severity": "READY",
+    "latestLedger": 66252065,
+    "retentionStatus": "HEALTHY",
+    "retentionHealthy": true,
+    "reportSha256": "7ece2d9f56f40fb5bed6575d4d66366c21f4a1e2380f1554c063b584f33d03ef",
+    "reportDigestPreimage": "{\"url\":\"https://mainnet.sorobanrpc.com\",\"protocol\":30,\"latestLedger\":66252065,\"retentionStatus\":\"HEALTHY\",\"score\":100,\"checkedAt\":\"2026-12-29T13:43:47.360Z\"}",
+    "txHash": "b043857446469cc98d478a99e9c7116a2d4f3ff7a2fdfbcbe2c510914bfe4528",
+    "txLedger": 66252066,
+    "explorerTxUrl": "https://stellar.expert/explorer/public/tx/b043857446469cc98d478a99e9c7116a2d4f3ff7a2fdfbcbe2c510914bfe4528"
+  },
+  "fees": {
+    "totalFeeChargedStroops": 182301901,
+    "totalFeeChargedXlm": "18.2301901",
+    "balanceBeforeXlm": "25.9755144",
+    "balanceAfterXlm": "7.7453243"
+  }
+}

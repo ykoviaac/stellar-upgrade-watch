@@ -19,7 +19,8 @@
     "verify:onchain": "node scripts/verify-onchain.mjs",
     "test:coverage": "node --test --experimental-test-coverage tests/*.test.mjs",
     "build": "node scripts/build-frontend.mjs",
-    "build:wasm": "bash scripts/build-reproducible.sh"
+    "build:wasm": "bash scripts/build-reproducible.sh",
+    "deploy:mainnet": "node scripts/mainnet-deploy.mjs"
   },
   "dependencies": {
     "@stellar/stellar-sdk": "^14.0.0"
